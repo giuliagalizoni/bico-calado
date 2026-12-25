@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Palavra Proibida</title>
+<meta name="claude:search" content="A party word-guessing game in Brazilian Portuguese for two teams sharing one phone. Players describe a word without saying five forbidden words before time runs out. Round time, number of rounds, skips and penalties are adjustable, and an optional microphone mode listens and signals when someone says a forbidden word or the right answer. Yellow start screen with a blue macaw whose beak is taped shut with an X.">
+<meta name="description" content="Jogo de adivinhar palavras para duas equipes e um celular: faça sua equipe acertar sem falar as cinco proibidas.">
+<meta property="og:title" content="Palavra Proibida">
+<meta property="og:description" content="Jogo de adivinhar palavras para duas equipes e um celular: faça sua equipe acertar sem falar as cinco proibidas.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#1c1238;--sun:#ffc42e;--a:#d1234a;--b:#1b4fd1;--paper:#fff;--field:var(--sun)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,"Google Sans",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body[data-field=a]{--field:var(--a)}
+body[data-field=b]{--field:var(--b)}
+#app{max-width:480px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1,h2,p,ul,ol,dl{margin:0}
+h1{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.02em;outline:0;overflow-wrap:anywhere}
+h2{font-size:22px;line-height:1.15;font-weight:800}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:18px;min-height:56px;padding:10px 18px;font-weight:800;font-size:19px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.team :focus-visible{outline-color:#fff}
+.main{background:var(--ink);color:#fff}
+.team{color:#fff}
+.team .main{background:var(--sun);color:var(--ink)}
+.ghost{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+.panel{background:var(--paper);color:var(--ink);border-radius:24px;padding:20px}
+.panel :focus-visible{outline-color:var(--ink)}
+.push{margin-top:auto}
+
+/* Início */
+.bird{display:block;width:calc(100% + 32px);margin:-16px -16px 0;max-height:300px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names label{font-weight:700;font-size:15px;color:#fff;border-radius:18px;padding:10px 12px 12px;background:var(--a)}
+.names label+label{background:var(--b)}
+.names input{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:10px;padding:0 10px;background:#fff;color:var(--ink);font-weight:800}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:700;padding:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{position:relative;flex:1 1 auto}
+.opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opts span{display:grid;place-items:center;min-height:44px;padding:4px 10px;border-radius:12px;background:#f0edf7;font-weight:700;font-size:15px;text-align:center}
+.opts :checked+span{background:var(--ink);color:#fff}
+.opts :focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
+.how{padding-left:22px;margin-top:10px;display:grid;gap:8px}
+
+/* Escuta */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:700;margin-top:12px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:34px;margin:0;border-radius:17px;background:#b9b2cc;position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--b)}
+.switch input:checked::after{transform:translateX(22px)}
+.switch input:disabled{opacity:.45}
+#mic{margin:14px 0;display:grid;gap:12px}
+#mic[hidden]{display:none}
+#micwords{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#micwords li{border-radius:10px;padding:6px 12px;background:#f0edf7;font-weight:700}
+#micwords .hit{background:var(--a);color:#fff}
+#micinfo{margin-top:12px;font-size:15px}
+#micinfo summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+#miclog{margin:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#heard{min-height:3em;border-radius:12px;padding:10px 12px;background:#f0edf7;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{font-size:16px;min-height:48px;padding:6px 10px}
+
+/* Placar */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:#fff}
+.score div{border-radius:18px;padding:10px 14px;box-shadow:inset 0 0 0 2px #fff}
+.score .a{background:var(--a)}.score .b{background:var(--b)}
+.score dt{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score dd{margin:0;font-size:40px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+
+/* Jogo */
+.play{height:100vh;height:100dvh;min-height:0!important;gap:12px!important}
+.top{display:flex;align-items:center;gap:12px}
+#clock{font-size:46px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.9em}
+.bar{flex:1;height:12px;border-radius:6px;background:#0004;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--sun);transform-origin:left}
+.icon{width:48px;min-height:48px;padding:0;display:grid;place-items:center}
+.card{flex:1;padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.card h1{background:var(--sun);display:grid;place-items:center;padding:min(3.4vh,26px) 12px;overflow-wrap:normal;font-size:min(46px,calc((min(100vw,480px) - 56px)/var(--n)*1.62))}
+.card ul{list-style:none;padding:4px 12px;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;font-weight:700;font-size:clamp(17px,3.3vh,26px);line-height:1.15}
+.pop{animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(14px) rotate(-1.5deg)}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .main{grid-column:1/-1;min-height:68px;font-size:24px}
+.acts button{line-height:1.15}
+.acts small{display:block;font-size:14px;font-weight:700}
+.acts svg{display:block;margin:0 auto 2px}
+.taboo{background:var(--ink);color:#fff}
+#ear{flex:none;width:26px;height:26px;opacity:.55}
+#ear path:last-child{display:none}
+#ear.on{opacity:1;color:var(--sun)}
+#ear.off path:last-child{display:block}
+.card li{align-self:center;border-radius:12px;padding:2px 14px}
+.card .heard{background:var(--a);color:#fff}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.taboo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taboo.alert{background:#fff;color:var(--a);box-shadow:inset 0 0 0 4px var(--a)}
+.low #clock{color:var(--sun)}
+
+.card .guessed{background:var(--ink);color:var(--sun)}
+.acts .main.alert{background:#fff;box-shadow:inset 0 0 0 5px var(--sun)}
+
+/* Fim da vez */
+.cards{list-style:none;padding:0;margin-top:8px}
+.cards button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border-radius:0;padding:6px 0;border-bottom:1px solid #1c123822;text-align:left;font-size:17px;min-height:52px}
+.cards li:last-child button{border:0}
+.cards b{flex:none;font-size:15px;border-radius:10px;padding:5px 10px;min-width:92px;text-align:center;background:#f0edf7}
+.cards .ok{background:var(--sun)}.cards .taboo{background:var(--ink)}
+.hint{font-size:15px}
+@media(max-height:600px){.acts .main{min-height:56px}.play{gap:8px!important;padding-block:10px!important}}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="cards.js"></script>
+<script src="listen.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const KEY = 'palavra-proibida-v1';
+const INF = 99;
+const byWord = new Map(CARDS.map(c => [c.w, c]));
+
+const OPTIONS = {
+  time:   ['Tempo por vez', [[30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '120 s']]],
+  rounds: ['Rodadas', [[3, '3'], [5, '5'], [8, '8'], [10, '10']]],
+  skips:  ['Pulos por vez', [[0, '0'], [1, '1'], [3, '3'], [5, '5'], [INF, 'Ilimitados']]],
+  skip:   ['Ao pular uma carta', [['free', 'Grátis'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
+  taboo:  ['Ao falar uma palavra proibida', [['free', 'Sem pontos'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
+};
+const RESULTS = { ok: 'Acertou', skip: 'Pulou', taboo: 'Proibida', none: 'Não valeu' };
+const DEFAULT_NAMES = ['Araras', 'Onças'];
+
+// Todo o estado do jogo. É salvo a cada mudança para sobreviver a um recarregamento.
+let S = {
+  screen: 'home',            // home | pass | play | recap | end
+  names: [...DEFAULT_NAMES],
+  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: false },
+  deck: [],                  // palavras ainda não usadas
+  deckOf: 0,                 // tamanho do baralho quando foi embaralhado
+  turns: [],                 // { team, cards: [{ w, r }] }
+  limit: 0,                  // total de vezes na partida
+  card: null,
+  left: 0,                   // ms restantes
+  paused: false,
+};
+let endAt = 0, ticker = 0, lastTap = 0, lastBeep = 0, lock = null, audio = null;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const name = t => S.names[t].trim() || DEFAULT_NAMES[t];
+const turn = () => S.turns[S.turns.length - 1];
+const nextTeam = () => S.turns.length % 2;
+const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
+const plain = n => n < 0 ? '−' + -n : String(n);
+
+// Pontos sempre calculados a partir do histórico.
+function points(turns) {
+  const p = [0, 0];
+  for (const t of turns) for (const { r } of t.cards) {
+    if (r === 'ok') p[t.team]++;
+    else if (r === 'skip' || r === 'taboo') {
+      if (S.cfg[r] === 'self') p[t.team]--;
+      if (S.cfg[r] === 'rival') p[1 - t.team]++;
+    }
+  }
+  return p;
+}
+
+function draw() {
+  if (!S.deck.length) {
+    const used = new Set(turn().cards.map(c => c.w));
+    const d = CARDS.map(c => c.w).filter(w => !used.has(w));
+    if (!d.length) d.push(...byWord.keys());
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    S.deck = d;
+    S.deckOf = CARDS.length;
+  }
+  S.card = S.deck.pop();
+  newCard();
+}
+
+// Som, vibração e tela acesa: tudo opcional.
+function unlockAudio() {
+  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume().catch(() => {}); } catch {}
+}
+function beep(freq, ms, type = 'sine', vol = .15) {
+  if (!audio) return;
+  try {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + ms / 1000);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + ms / 1000);
+  } catch {}
+}
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+async function wake(on) {
+  try {
+    if (!on) { const l = lock; lock = null; await l?.release(); return; }
+    if (!lock) {
+      const l = await navigator.wakeLock.request('screen');
+      if (S.screen === 'play' && !S.paused) lock = l; else l.release();
+    }
+  } catch {}
+}
+
+const bird = taped => `<svg class="bird" viewBox="0 0 390 270" role="img" aria-label="${taped ? 'Arara-azul com o bico fechado por um X de fita adesiva' : 'Arara-azul de bico aberto, comemorando'}">
+  <circle cx="196" cy="150" r="128" fill="#ff9f1c"/>
+  <path d="M0 238q60-26 128 4t262-14v42H0z" fill="#d1234a"/>
+  <path d="M70 270c-8-66 6-112 34-146 6-66 48-104 100-104 50 0 84 34 84 82 0 40-22 62-26 96-2 26 6 48 14 72z" fill="#1b4fd1"/>
+  <path d="M70 270c-8-66 6-112 34-146 4-44 24-76 52-92-20 40-16 84-22 122-6 40-10 76-4 116z" fill="#123a9e"/>
+  <path d="M112 270c-6-54 12-92 46-104 30 18 38 62 30 104z" fill="#123a9e"/>
+  <path d="M128 270c0-30 6-54 26-72M152 270c2-24 4-38 10-52" fill="none" stroke="#5b86f0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M176 24c-8-14-24-20-38-18 8 6 12 14 14 24M202 20C198 6 186-2 174 0c6 6 10 14 10 22" fill="#1b4fd1"/>
+  ${taped ? '' : '<path d="M236 148c22 4 40 20 44 44-26 4-52-12-56-34z" fill="#1c1238"/><path d="M240 142c14 4 26 12 32 26-16 0-30-8-36-18z" fill="#d1234a"/>'}
+  <path d="M238 146c-8 16-4 32 12 38 14 4 28-2 34-14z" fill="#1c1238" ${taped ? '' : 'opacity="0"'}/>
+  <path d="M240 58c44-8 88 22 88 74 0 18-6 34-14 46-6-22-22-34-46-34-20 0-34-2-38-14-6-24-6-56 10-72z" fill="#2b1d52"/>
+  <path d="M248 66c34-2 62 20 70 52-22-24-46-34-74-32z" fill="#5a4a8a"/>
+  <path d="M236 60c-14 22-16 62-2 88-14-6-22-24-22-46 0-20 8-36 24-42z" fill="#ffc42e"/>
+  <circle cx="196" cy="86" r="24" fill="#ffc42e"/><circle cx="198" cy="86" r="16" fill="#1c1238"/><circle cx="204" cy="80" r="5" fill="#fff"/>
+  ${taped ? `<g transform="translate(276 142)"><g transform="rotate(38)"><path d="M-56-13l5 5-5 5 5 5-5 5 5 6h107l-5-5 5-5-5-5 5-5-5-6z" fill="#f1e6cf"/><path d="M-51 7h102v6h-102z" fill="#1c1238" opacity=".12"/></g><g transform="rotate(-38)"><path d="M-56-13l5 5-5 5 5 5-5 5 5 6h107l-5-5 5-5-5-5 5-5-5-6z" fill="#fffaf0"/><path d="M-51 7h102v6h-102z" fill="#1c1238" opacity=".12"/></g></g>` : ''}
+</svg>`;
+
+const scoreboard = () => {
+  const p = points(S.turns);
+  return `<dl class="score">${[0, 1].map(t => `<div class="${'ab'[t]}"><dt>${esc(name(t))}</dt><dd>${plain(p[t])}</dd></div>`).join('')}</dl>`;
+};
+const roundLabel = n => n >= S.cfg.rounds * 2 ? 'Desempate' : `Rodada ${Math.floor(n / 2) + 1} de ${S.cfg.rounds}`;
+
+// Teste do microfone na tela inicial.
+const MIC_WORDS = ['chocolate', 'festa', 'doce', 'granulado', 'aniversário'];
+const MIC = {
+  starting: 'Ligando o microfone…',
+  on: 'Ouvindo. Pode falar.',
+  stopped: 'Microfone desligado.',
+  unsupported: 'Este navegador não oferece escuta. Abra no Safari ou no Chrome, fora do app do Claude.',
+  'not-allowed': 'Microfone não liberado. Se você acabou de permitir, tente de novo. No app do Claude não funciona: abra no Safari.',
+  'audio-capture': 'Nenhum microfone encontrado.',
+  'language-not-supported': 'Este aparelho não reconhece português do Brasil.',
+  deaf: 'O iPhone parou de ouvir. Feche o Safari por completo e abra o jogo de novo.',
+  unstable: 'A escuta parou sozinha várias vezes. Tente de novo.',
+};
+MIC['service-not-allowed'] = MIC['not-allowed'];
+function testMic() {
+  if ($('#mictest').dataset.on) return mic.stop();
+  $('#heard').textContent = '';
+  document.querySelectorAll('#micwords .hit').forEach(li => li.classList.remove('hit'));
+  mic.start();
+}
+
+// Escuta durante a vez: só avisa. Quem marca a carta é a equipe rival.
+const ear = {
+  state: 'off', reason: '',
+  heard: new Set(),          // proibidas já avisadas nesta carta
+  guessed: false,            // a palavra da carta já foi ouvida?
+  session: 0, said: [],      // tudo o que a sessão atual já ouviu
+  from: 0,                   // onde começa a fala desta carta
+  timer: 0, okTimer: 0,
+};
+// Um só microfone para o teste e para o jogo.
+const mic = Listen.listener({
+  onText(text, session, others = []) {
+    if (S.screen === 'home') return showTest(text);
+    const said = Listen.tokens(text);
+    // O navegador corrige o texto enquanto ouve. O que mudou depois da parte igual volta a contar,
+    // senão uma correção mais curta esconderia as próximas palavras.
+    let same = 0;
+    while (same < said.length && said[same] === ear.said[same]) same++;
+    ear.from = session === ear.session ? Math.min(ear.from, same) : 0;
+    ear.session = session;
+    ear.said = said;
+    if (S.screen !== 'play' || S.paused || !S.card) return;
+    const card = byWord.get(S.card), now = said.slice(ear.from);
+    const fresh = Listen.hits(card.t, now).filter(w => !ear.heard.has(w));
+    if (fresh.length) warn(fresh);
+    if (!ear.guessed && [now, ...others.map(x => Listen.tokens(x).slice(ear.from))].some(x => Listen.guessed(card, x))) cheer(!fresh.length);
+  },
+  onState(state, reason) { ear.state = state; ear.reason = reason || ''; showEar(); },
+});
+const EAR_LABEL = { on: 'Microfone ouvindo', starting: 'Ligando o microfone', off: 'Microfone desligado' };
+const micText = () => ear.state === 'off' ? (ear.reason ? MIC[ear.reason] || MIC.unstable : '') : MIC[ear.state];
+function showTest(text) {
+  if (!$('#heard')) return;
+  $('#heard').textContent = text;
+  const found = Listen.hits(MIC_WORDS, text);
+  document.querySelectorAll('#micwords li').forEach(li => { if (found.includes(li.textContent)) li.classList.add('hit'); });
+}
+function showEar() {
+  const i = $('#ear'), on = ear.state !== 'off';
+  if (i) { i.setAttribute('class', ear.state); i.setAttribute('aria-label', EAR_LABEL[ear.state]); }
+  if ($('#mictest')) {
+    if (Listen.supported()) $('#micstate').textContent = micText();
+    $('#mictest').textContent = on ? 'Parar' : 'Testar';
+    $('#mictest').dataset.on = on ? '1' : '';
+  }
+  showLog();
+}
+function showLog() {
+  if ($('#miclog')) $('#miclog').textContent = [(navigator.userAgent.match(/Version\/[\d.]+/) || ['navegador'])[0] + (Listen.ios() ? ' iPhone/iPad' : ''), ...Listen.log].join('\n');
+}
+function newCard() {
+  ear.heard.clear();
+  ear.guessed = false;
+  ear.from = ear.said.length;
+  clearTimeout(ear.timer);
+  clearTimeout(ear.okTimer);
+}
+// Ouviu a palavra da carta. Pode ter sido quem dá as dicas, então só sugere o toque.
+function cheer(sound) {
+  ear.guessed = true;
+  $('.card h1').classList.add('guessed');
+  const b = $('.acts .main');
+  b.classList.add('alert');
+  b.textContent = 'Ouvi! Acertou?';
+  if (sound) { beep(660, 100, 'triangle', .2); setTimeout(() => beep(990, 180, 'triangle', .2), 110); }
+  clearTimeout(ear.okTimer);
+  ear.okTimer = setTimeout(() => { b.classList.remove('alert'); b.textContent = 'Acertou'; }, 3500);
+}
+function warn(words) {
+  for (const w of words) {
+    ear.heard.add(w);
+    document.querySelectorAll('.card li').forEach(li => { if (li.textContent === w) li.classList.add('heard', 'shake'); });
+  }
+  const b = $('.taboo'), label = b.querySelector('small');
+  b.classList.add('alert');
+  label.textContent = 'Ouvi: ' + words.join(', ');
+  beep(620, 100, 'triangle', .2);
+  setTimeout(() => beep(440, 180, 'triangle', .2), 110);
+  buzz(80);
+  clearTimeout(ear.timer);
+  ear.timer = setTimeout(() => { b.classList.remove('alert'); label.textContent = 'Proibida'; }, 3500);
+}
+
+const SCREENS = {
+  home: () => `${bird(true)}
+    <h1 tabindex="-1">Palavra Proibida</h1>
+    <p>Faça sua equipe adivinhar a palavra sem falar as cinco proibidas.</p>
+    <div class="names">${[0, 1].map(t => `<label for="team${t}">Equipe ${t + 1}<input id="team${t}" data-name="${t}" maxlength="16" autocomplete="off" placeholder="${DEFAULT_NAMES[t]}" value="${esc(S.names[t])}"></label>`).join('')}</div>
+    <button class="main" data-do="start">Começar</button>
+    <section class="panel"><h2>Regras da partida</h2>
+      ${Object.entries(OPTIONS).map(([k, [label, opts]]) => `<fieldset><legend>${label}</legend><div class="opts">${opts.map(([v, l]) => `<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}" ${S.cfg[k] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')}
+    </section>
+    <section class="panel"><h2>Escuta pelo microfone</h2>
+      <p class="hint">O jogo avisa quando ouve uma palavra proibida ou a palavra da carta. Ele não sabe quem falou, então são vocês que decidem se tocam no X ou em “Acertou”.</p>
+      <label class="switch" for="listen">Usar o microfone<input type="checkbox" role="switch" id="listen" ${S.cfg.listen ? 'checked' : ''} ${Listen.supported() ? '' : 'disabled'}></label>
+      <p class="hint" id="micstate" role="status">${Listen.supported() ? '' : MIC.unsupported}</p>
+      <div id="mic" ${S.cfg.listen && Listen.supported() ? '' : 'hidden'}>
+        <p>Para testar, fale frases com estas palavras. Teste também de longe, como quem vai adivinhar:</p>
+        <ul id="micwords">${MIC_WORDS.map(w => `<li>${w}</li>`).join('')}</ul>
+        <p id="heard" aria-label="O que o microfone ouviu"></p>
+        <div class="two"><button class="main" data-do="mictest" id="mictest">Testar</button><button class="ghost" data-do="micbeep">Tocar som</button></div>
+      </div>
+      <p class="hint">O navegador pode enviar o áudio a um serviço de voz, como o da Apple ou do Google. O jogo não guarda áudio nem texto.${Listen.ios() ? ' No iPhone, o microfone fica ligado entre as vezes, porque religar costuma falhar. Para desligar, toque em “Parar” ou feche a página.' : ''}</p>
+      <details id="micinfo"><summary>Diagnóstico do microfone</summary><pre id="miclog"></pre></details>
+    </section>
+    <section class="panel"><h2>Como jogar</h2>
+      <ol class="how">
+        <li>As equipes se revezam. Em cada vez, uma pessoa dá as dicas e a equipe dela tenta adivinhar.</li>
+        <li>Quem dá as dicas não pode falar a palavra, as cinco proibidas, nem partes ou variações delas.</li>
+        <li>Também não vale fazer gestos ou sons, rimar, nem usar iniciais ou abreviações.</li>
+        <li>Alguém da equipe rival acompanha a tela e toca no X se ouvir algo proibido.</li>
+        <li>Verbos só valem no infinitivo. Se a equipe disser “dormindo” em vez de “dormir”, quem dá as dicas pode avisar: “infinitivo!”.</li>
+        <li>Cada acerto vale 1 ponto. Vence quem tiver mais pontos no final.</li>
+      </ol>
+    </section>`,
+
+  pass: () => `<p><strong>${roundLabel(S.turns.length)}</strong></p>
+    ${scoreboard()}
+    <div class="push"><p>Agora é a vez de</p><h1 tabindex="-1">${esc(name(nextTeam()))}</h1></div>
+    <p>Passe o celular para quem vai dar as dicas. Alguém de ${esc(name(1 - nextTeam()))} fica ao lado, de olho nas palavras proibidas.</p>
+    ${S.cfg.listen && ear.state === 'off' && ear.reason && ear.reason !== 'stopped' ? `<p class="hint">Microfone: ${micText()}</p>` : ''}
+    <button class="main push" data-do="ready">Estou pronto(a)</button>
+    <button class="ghost" data-do="home">Encerrar partida</button>`,
+
+  play: () => {
+    const c = byWord.get(S.card);
+    const used = turn().cards.filter(x => x.r === 'skip').length;
+    const left = S.cfg.skips - used;
+    const longest = Math.max(7, ...c.w.split(' ').map(w => w.length));
+    return `<div class="top"><span id="clock" role="timer"></span><span class="bar"><i></i></span>
+      ${S.cfg.listen && Listen.supported() && !S.paused ? `<svg id="ear" class="${ear.state}" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="${EAR_LABEL[ear.state]}"><path d="M13 3a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0v-5A3.5 3.5 0 0 1 13 3z" fill="currentColor"/><path d="M6 12a7 7 0 0 0 14 0M13 19v4"/><path d="M4 3l18 20"/></svg>` : ''}
+      <button class="ghost icon" data-do="pause" aria-label="${S.paused ? 'Continuar' : 'Pausar'}"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${S.paused ? 'M4 1l14 9-14 9z' : 'M3 2h5v16H3zM12 2h5v16h-5z'}"/></svg></button></div>
+    ${S.paused ? `<div class="push"><h1 tabindex="-1">Jogo pausado</h1><p>A carta fica escondida até você continuar.</p></div>
+      <button class="main push" data-do="pause">Continuar</button><button class="ghost" data-do="home">Encerrar partida</button>`
+    : `<section class="panel card pop"><h1 tabindex="-1" class="${ear.guessed ? 'guessed' : ''}" style="--n:${longest}">${c.w}</h1><ul aria-label="Palavras proibidas">${c.t.map(t => `<li class="${ear.heard.has(t) ? 'heard' : ''}">${t}</li>`).join('')}</ul></section>
+      <div class="acts"><button class="main" data-r="ok" aria-live="polite">Acertou</button>
+      <button class="ghost" data-r="skip" ${left > 0 ? '' : 'disabled'}>Pular<small>${S.cfg.skips === INF ? 'ilimitado' : left === 1 ? 'resta 1' : 'restam ' + Math.max(0, left)}</small></button>
+      <button class="taboo" data-r="taboo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l16 16M21 5L5 21"/></svg><small role="status">Proibida</small></button></div>`}`;
+  },
+
+  recap: () => {
+    const t = turn(), p = points([t]);
+    const last = S.turns.length >= S.limit;
+    return `<div><p>Fim da vez de ${esc(name(t.team))}</p><h1 tabindex="-1">${signed(p[t.team])} ${Math.abs(p[t.team]) === 1 ? 'ponto' : 'pontos'}</h1>
+      ${p[1 - t.team] ? `<p>${esc(name(1 - t.team))}: ${signed(p[1 - t.team])}</p>` : ''}</div>
+    ${scoreboard()}
+    <section class="panel"><p class="hint">Marcou errado? Toque na carta para corrigir.</p>
+      <ul class="cards">${t.cards.map((c, i) => `<li><button id="fix${i}" data-fix="${i}">${c.w}<b class="${c.r}">${RESULTS[c.r]}</b></button></li>`).join('')}</ul></section>
+    <button class="main push" data-do="next">${last ? 'Ver resultado' : 'Próxima equipe'}</button>`;
+  },
+
+  end: () => {
+    const p = points(S.turns), tie = p[0] === p[1], w = p[0] > p[1] ? 0 : 1;
+    return `${bird(tie)}<div>${tie ? '<h1 tabindex="-1">Empate!</h1><p>Mais uma vez para cada equipe decide a partida.</p>'
+      : `<p>Vitória de</p><h1 tabindex="-1">${esc(name(w))}</h1>`}</div>
+    ${scoreboard()}
+    ${tie ? '<button class="main push" data-do="tie">Desempate</button><button class="ghost" data-do="start">Jogar de novo</button>'
+      : '<button class="main push" data-do="start">Jogar de novo</button>'}
+    <button class="ghost" data-do="home">Voltar ao início</button>`;
+  },
+};
+
+function field() {
+  if (S.screen === 'home') return '';
+  if (S.screen === 'pass') return 'ab'[nextTeam()];
+  if (S.screen === 'end') { const p = points(S.turns); return p[0] === p[1] ? '' : p[0] > p[1] ? 'a' : 'b'; }
+  return 'ab'[turn().team];
+}
+
+function render(focus = true) {
+  const f = field();
+  document.body.dataset.field = f;
+  app.className = (f ? 'team ' : '') + (S.screen === 'play' ? 'play' : '');
+  app.innerHTML = SCREENS[S.screen]();
+  if (S.screen === 'play') showClock();
+  showEar();
+  if (focus) { scrollTo(0, 0); $('h1')?.focus({ preventScroll: true }); }
+  save();
+}
+const go = screen => { if (S.screen === 'home' && !Listen.ios()) mic.stop(); S.screen = screen; render(); };
+
+function showClock() {
+  const s = Math.ceil(S.left / 1000);
+  $('#clock').textContent = s;
+  $('.bar i').style.transform = `scaleX(${Math.max(0, S.left / (S.cfg.time * 1000))})`;
+  app.classList.toggle('low', s <= 10);
+  return s;
+}
+function run() {
+  S.paused = false;
+  lastBeep = 0;
+  endAt = Date.now() + S.left;
+  clearInterval(ticker);
+  ticker = setInterval(tick, 100);
+  wake(true);
+  if (S.cfg.listen && Listen.supported()) { ear.from = ear.said.length; mic.calm(); mic.start(); }
+}
+function halt() { clearInterval(ticker); ticker = 0; wake(false); if (!Listen.ios()) mic.stop(); }
+function tick() {
+  S.left = Math.max(0, endAt - Date.now());
+  const s = showClock();
+  if (S.left <= 0) return finish();
+  if (Listen.ios()) mic.check();
+  if (s <= 5 && s !== lastBeep) { lastBeep = s; beep(880, 90); }
+}
+function pause() {
+  if (S.screen !== 'play' || S.paused) return;
+  S.left = Math.max(0, endAt - Date.now());
+  halt();
+  if (S.left <= 0) return finish();
+  S.paused = true;
+  render();
+}
+function finish() {
+  halt();
+  S.left = 0;
+  S.paused = false;
+  turn().cards.push({ w: S.card, r: 'none' });
+  S.card = null;
+  beep(330, 700, 'square', .1);
+  buzz([200, 80, 200]);
+  lastTap = Date.now();
+  go('recap');
+}
+
+function mark(r) {
+  if (S.paused || Date.now() >= endAt) return;
+  if (r === 'skip' && turn().cards.filter(c => c.r === 'skip').length >= S.cfg.skips) return;
+  turn().cards.push({ w: S.card, r });
+  if (r === 'ok') beep(1040, 120);
+  if (r === 'taboo') { beep(140, 380, 'sawtooth', .2); buzz(250); }
+  draw();
+  S.left = endAt - Date.now();
+  render();
+}
+
+const DO = {
+  start() { S.turns = []; S.limit = S.cfg.rounds * 2; go('pass'); },
+  ready() {
+    S.turns.push({ team: nextTeam(), cards: [] });
+    draw();
+    S.left = S.cfg.time * 1000;
+    run();
+    go('play');
+  },
+  pause() { if (S.paused) { run(); render(); } else pause(); },
+  next() { go(S.turns.length >= S.limit ? 'end' : 'pass'); },
+  tie() { S.limit += 2; go('pass'); },
+  home() { halt(); S.paused = false; go('home'); },
+  mictest: testMic,
+  micbeep() { beep(880, 200); },
+};
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  // Evita que um toque duplo marque duas cartas ou pule uma tela.
+  if (b.dataset.fix === undefined) {
+    if (Date.now() - lastTap < 300) return;
+    lastTap = Date.now();
+  }
+  unlockAudio();
+  if (b.dataset.r) mark(b.dataset.r);
+  else if (b.dataset.do) DO[b.dataset.do]();
+  else if (b.dataset.fix !== undefined) {
+    const c = turn().cards[b.dataset.fix], ks = Object.keys(RESULTS);
+    c.r = ks[(ks.indexOf(c.r) + 1) % ks.length];
+    render(false);
+    $('#' + b.id).focus({ preventScroll: true });
+  }
+});
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'listen') {
+    S.cfg.listen = el.checked;
+    $('#mic').hidden = !el.checked;
+    if (!el.checked) mic.stop();
+    else if (!$('#mictest').dataset.on) testMic();   // pede a permissão já aqui, não no meio do jogo
+  }
+  else if (el.dataset.name) S.names[el.dataset.name] = el.value;
+  else if (el.type === 'radio') S.cfg[el.name] = OPTIONS[el.name][1].find(([v]) => String(v) === el.value)[0];
+  save();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { mic.stop(); pause(); } });
+addEventListener('pagehide', pause);
+
+function boot(d) {
+  let old = d?.S;
+  if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (old?.cfg && SCREENS[old.screen]) {
+    S = { ...S, ...old, cfg: { ...S.cfg, ...old.cfg } };
+    // Se entraram cartas novas, embaralha tudo de novo na próxima compra.
+    S.deck = S.deckOf === CARDS.length ? S.deck.filter(w => byWord.has(w)) : [];
+    if (S.screen === 'play') {
+      if (byWord.has(S.card)) S.paused = true;   // recarregou no meio da vez: volta pausado
+      else S.screen = 'home';
+    }
+  }
+  render();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => {
+  if (S.screen === 'play' && !S.paused) S.left = Math.max(0, endAt - Date.now());
+  return { S };
+});
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
+</script>
+</body>
+</html>
