@@ -310,12 +310,17 @@ const ear = {
   guessed: false,            // a palavra da carta já foi ouvida?
   session: 0, said: [],      // tudo o que a sessão atual já ouviu
   from: 0,                   // onde começa a fala desta carta
+  words: 0, testFrom: 0,     // palavras já ouvidas na sessão; onde começa a fala do teste
   timer: 0, okTimer: 0,
 };
 // Um só microfone para o teste e para o jogo.
 const mic = Listen.listener({
   onText(text, session, others = []) {
-    if (SETUP.includes(S.screen)) showTest(text);
+    // No iPhone a sessão continua aberta depois da partida: o teste só mostra o que veio depois de abrir a tela.
+    const words = text.split(/\s+/).filter(Boolean);
+    ear.testFrom = session === ear.session ? Math.min(ear.testFrom, words.length) : 0;
+    ear.words = words.length;
+    showTest(words.slice(ear.testFrom).join(' '));
     const said = Listen.tokens(text);
     // O navegador corrige o texto enquanto ouve. O que mudou depois da parte igual volta a contar,
     // senão uma correção mais curta esconderia as próximas palavras.
@@ -606,7 +611,7 @@ const DO = {
   askon() { S.cfg.listen = true; if (ear.state === 'on') begin(); else { save(); mic.start(); } },
   askoff() { S.cfg.listen = false; mic.stop(); begin(); },
   back() { if (S.screen === 'mic' && !S.cfg.listen) mic.stop(); go('home'); },
-  packs() { go('packs'); }, rules() { go('rules'); }, mic() { go('mic'); }, help() { go('help'); },
+  packs() { go('packs'); }, rules() { go('rules'); }, mic() { ear.testFrom = ear.words; go('mic'); }, help() { go('help'); },
   unsee() { S.seen = []; render(false); },
   ready() {
     S.turns.push({ team: nextTeam(), cards: [] });
