@@ -4,7 +4,7 @@ Jogo de adivinhar palavras em português do Brasil, para duas equipes e um celul
 
 **Jogar:** https://giuliagalizoni.github.io/palavra-proibida/
 
-- 261 cartas em 9 pacotes: Básico (sempre incluído), Mix fácil, médio e difícil, Comida, Brasil, Famosos, Cultura pop e Verbos
+- 467 cartas em 12 pacotes: Básico (sempre incluído), Mix fácil, médio e difícil, Comida, Brasil, Famosos, Cultura pop, Verbos, Natal, Verão e Trabalho
 - Tempo, rodadas, pulos e penalidades ajustáveis
 - Escuta opcional pelo microfone, que avisa quando ouve uma palavra proibida ou a resposta certa
 
