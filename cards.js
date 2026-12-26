@@ -1,4 +1,4 @@
-// Pacotes de cartas. Para adicionar um, copie um bloco de PACKS e troque o conteúdo:
+// Pacotes de cartas. Para adicionar um, copie um bloco de PACKS_PT e troque o conteúdo:
 //   id      nome curto e único, sem acento (não mude depois: é o que fica salvo no celular)
 //   name    nome que aparece no jogo
 //   level   opcional, de 1 a 3 estrelas
@@ -22,7 +22,7 @@ const ART = {
   case: '<path d="M30 18v-6a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6" fill="none" stroke="#1c1238" stroke-width="4"/><rect x="12" y="17" width="56" height="40" rx="7" fill="#b9682c"/><path d="M12 24a7 7 0 0 1 7-7h42a7 7 0 0 1 7 7v9c-16 8-40 8-56 0z" fill="#d98a45"/><rect x="35" y="33" width="10" height="11" rx="2.5" fill="#ffc42e" stroke="#1c1238" stroke-width="2"/>',
 };
 
-const PACKS = [
+const PACKS_PT = [
   { id: "basico", name: "Básico", always: true, icon: ART.stack, cards: [
     { w: "Praia", t: ["mar", "areia", "sol", "biquíni", "onda"] },
     { w: "Padaria", t: ["pão", "francês", "forno", "café", "manhã"] },
@@ -670,4 +670,3 @@ const PACKS = [
   ] },
 ];
 
-const CARDS = PACKS.flatMap(p => p.cards);

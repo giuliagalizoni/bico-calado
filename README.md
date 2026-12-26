@@ -4,6 +4,8 @@ Jogo de adivinhar palavras em português do Brasil, para duas equipes e um celul
 
 **Jogar:** https://giuliagalizoni.github.io/palavra-proibida/
 
+**In English:** the same game is called **Beak Shut**, with 200 cards of its own. Two teams, one phone: get your team to say the word without using the five forbidden ones. Play at https://giuliagalizoni.github.io/palavra-proibida/en/
+
 - 610 cartas em 12 pacotes: Básico (sempre incluído), Mix fácil, médio e difícil, Comida, Brasil, Famosos, Cultura pop, Verbos, Natal, Verão e Trabalho
 - Tempo, rodadas, pulos e penalidades ajustáveis
 - Escuta opcional pelo microfone, que avisa quando ouve uma palavra proibida ou a resposta certa
@@ -17,12 +19,20 @@ Jogo de adivinhar palavras em português do Brasil, para duas equipes e um celul
 HTML, CSS e JavaScript puros, sem instalação nem build.
 
 - `index.html`: telas, estilos e regras do jogo
-- `cards.js`: os pacotes e as cartas, uma por linha
-- `listen.js`: comparação de palavras e controle do microfone
+- `text.js`: textos da interface, em português e inglês
+- `cards.js` e `cards.en.js`: os pacotes e as cartas de cada idioma, uma por linha
+- `listen.js`: comparação de palavras (com regras para cada idioma) e controle do microfone
+- `en/index.html`: link em inglês para compartilhar; só abre o jogo com `?lang=en`
+
+O idioma vem do link (`?lang=pt` ou `?lang=en`), da escolha na tela inicial ou do celular. Cada idioma guarda a própria partida.
+
+### Mudar ou acrescentar um texto
+
+Edite `text.js` nos dois blocos, `pt` e `en`, com a mesma chave. Em `index.html`, use `T.chave`.
 
 ### Adicionar um pacote
 
-Acrescente um bloco à lista `PACKS`, em `cards.js`. A tela de pacotes, as contagens e o sorteio se ajustam sozinhos.
+Acrescente um bloco à lista `PACKS_PT`, em `cards.js`, ou `PACKS_EN`, em `cards.en.js`. A tela de pacotes, as contagens e o sorteio se ajustam sozinhos.
 
 ```js
 { id: "exemplo", name: "Exemplo", cards: [

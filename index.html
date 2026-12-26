@@ -36,7 +36,8 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 
 /* Início */
 .bird{display:block;width:calc(100% + 32px);margin:-16px -16px 0;max-height:300px}
-.setup.home{gap:12px}
+.setup.home{gap:12px;position:relative}
+.lang{position:absolute;right:12px;top:12px;z-index:1;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;background:#fff}
 .home .bird{max-height:none;aspect-ratio:390/200}
 .home h1{font-size:min(44px,11.4vw);text-align:center}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -157,33 +158,47 @@ legend{font-weight:700;padding:0 0 6px}
 </head>
 <body>
 <main id="app"></main>
+<script src="text.js"></script>
 <script src="cards.js"></script>
+<script src="cards.en.js"></script>
 <script src="listen.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const KEY = 'palavra-proibida-v1';
+
+// Idioma: o do link (?lang=en), o escolhido no botão, o de uma partida já salva ou o do celular.
+const LANG_KEY = 'palavra-proibida-idioma';
+const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const LANG = [new URLSearchParams(location.search).get('lang'), stored(LANG_KEY)].find(l => Object.hasOwn(TEXT, l))
+  || (stored(TEXT.pt.key) || /^pt/i.test(navigator.language) ? 'pt' : 'en');
+const T = TEXT[LANG], KEY = T.key;
+const PACKS = LANG === 'en' ? PACKS_EN : PACKS_PT;
+const CARDS = PACKS.flatMap(p => p.cards);
+Listen.use(LANG);
+document.documentElement.lang = T.lang;
+document.title = T.title;
+
 const INF = 99;
 const byWord = new Map(CARDS.map(c => [c.w, c]));
 
 const OPTIONS = {
-  time:   ['Tempo por vez', [[30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '120 s']]],
-  rounds: ['Rodadas', [[3, '3'], [5, '5'], [8, '8'], [10, '10']]],
-  skips:  ['Pulos por vez', [[0, '0'], [1, '1'], [3, '3'], [5, '5'], [INF, 'Ilimitados']]],
-  skip:   ['Ao pular uma carta', [['free', 'Grátis'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
-  taboo:  ['Ao falar uma palavra proibida', [['free', 'Sem pontos'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
+  time: [30, 45, 60, 90, 120],
+  rounds: [3, 5, 8, 10],
+  skips: [0, 1, 3, 5, INF],
+  skip: ['free', 'self', 'rival'],
+  taboo: ['free', 'self', 'rival'],
 };
-const DEFAULT_PACKS = ['facil', 'medio'];
-const RESULTS = { ok: 'Acertou', skip: 'Pulou', taboo: 'Proibida', none: 'Não valeu' };
-const DEFAULT_NAMES = ['Araras', 'Onças'];
+const optionText = (k, v) => v === INF ? T.unlimited : k === 'time' ? v + ' s' : v === 'free' ? T[k + 'Free'] : T[v] ?? v;
+const RESULTS = T.results;
+const DEFAULT_NAMES = T.names;
 
 // Todo o estado do jogo. É salvo a cada mudança para sobreviver a um recarregamento.
 let S = {
   screen: 'home',            // SETUP | pass | play | recap | end
   names: [...DEFAULT_NAMES],
-  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...DEFAULT_PACKS] },   // listen null = ainda não escolheu
+  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...T.defaultPacks] },   // listen null = ainda não escolheu
   seen: [],                  // palavras já vistas, de todos os pacotes
   turns: [],                 // { team, cards: [{ w, r }] }
   limit: 0,                  // total de vezes na partida
@@ -260,7 +275,7 @@ async function wake(on) {
   } catch {}
 }
 
-const bird = taped => `<svg class="bird" viewBox="0 0 390 270" role="img" aria-label="${taped ? 'Arara-azul com o bico fechado por um X de fita adesiva' : 'Arara-azul de bico aberto, comemorando'}">
+const bird = taped => `<svg class="bird" viewBox="0 0 390 270" role="img" aria-label="${taped ? T.birdTaped : T.birdOpen}">
   <circle cx="196" cy="150" r="128" fill="#ff9f1c"/>
   <path d="M0 238q60-26 128 4t262-14v42H0z" fill="#d1234a"/>
   <path d="M70 270c-8-66 6-112 34-146 6-66 48-104 100-104 50 0 84 34 84 82 0 40-22 62-26 96-2 26 6 48 14 72z" fill="#1b4fd1"/>
@@ -281,20 +296,10 @@ const scoreboard = () => {
   const p = points(S.turns);
   return `<dl class="score">${[0, 1].map(t => `<div class="${'ab'[t]}"><dt>${esc(name(t))}</dt><dd>${plain(p[t])}</dd></div>`).join('')}</dl>`;
 };
-const roundLabel = n => n >= S.cfg.rounds * 2 ? 'Desempate' : `Rodada ${Math.floor(n / 2) + 1} de ${S.cfg.rounds}`;
+const roundLabel = n => n >= S.cfg.rounds * 2 ? T.tiebreak : T.round(Math.floor(n / 2) + 1, S.cfg.rounds);
 
 // Teste do microfone na tela inicial.
-const MIC_WORDS = ['chocolate', 'festa', 'doce', 'granulado', 'aniversário'];
-const MIC = {
-  starting: 'Ligando o microfone…',
-  on: 'Ouvindo. Pode falar.',
-  unsupported: 'Este navegador não oferece escuta. Abra no Safari ou no Chrome, fora do app do Claude.',
-  'not-allowed': 'Microfone não liberado. Se você acabou de permitir, tente de novo. No app do Claude não funciona: abra no Safari.',
-  'audio-capture': 'Nenhum microfone encontrado.',
-  'language-not-supported': 'Este aparelho não reconhece português do Brasil.',
-  deaf: 'O iPhone parou de ouvir. Feche o Safari por completo e abra o jogo de novo.',
-  unstable: 'A escuta parou sozinha várias vezes. Tente de novo.',
-};
+const MIC = { ...T.micState };
 MIC['service-not-allowed'] = MIC['not-allowed'];
 function testMic() {
   if ($('#mictest').dataset.on) return mic.stop();
@@ -339,26 +344,25 @@ const mic = Listen.listener({
     if (state === 'on' && S.screen === 'ask') begin();   // permissão dada: segue para o jogo
   },
 });
-const EAR_LABEL = { on: 'Microfone ouvindo', starting: 'Ligando o microfone', off: 'Microfone desligado' };
 const micText = () => {
   if (!Listen.supported()) return MIC.unsupported;
   if (ear.state !== 'off') return MIC[ear.state];
   if (ear.reason && ear.reason !== 'stopped') return MIC[ear.reason] || MIC.unstable;
   if (S.screen === 'ask') return '';
-  return S.cfg.listen ? 'Ligado. Começa a ouvir em cada vez.' : 'Avisa quando ouve uma palavra proibida.';
+  return S.cfg.listen ? T.micReady : T.micOff;
 };
 function showTest(text) {
   if (!$('#heard')) return;
   $('#heard').textContent = text;
-  const found = Listen.hits(MIC_WORDS, text);
+  const found = Listen.hits(T.micWords, text);
   document.querySelectorAll('#micwords li').forEach(li => { if (found.includes(li.textContent)) li.classList.add('hit'); });
 }
 function showEar() {
   const i = $('#ear'), on = ear.state !== 'off';
-  if (i) { i.setAttribute('class', ear.state); i.setAttribute('aria-label', EAR_LABEL[ear.state]); }
+  if (i) { i.setAttribute('class', ear.state); i.setAttribute('aria-label', T.ear[ear.state]); }
   if ($('#micstate')) $('#micstate').textContent = micText();
   if ($('#mictest')) {
-    $('#mictest').textContent = on ? 'Parar' : 'Testar';
+    $('#mictest').textContent = on ? T.stop : T.test;
     $('#mictest').dataset.on = on ? '1' : '';
   }
   showLog();
@@ -379,10 +383,10 @@ function cheer(sound) {
   $('.card h1').classList.add('guessed');
   const b = $('.acts .main');
   b.classList.add('alert');
-  b.textContent = 'Ouvi! Acertou?';
+  b.textContent = T.heardAnswer;
   if (sound) { beep(660, 100, 'triangle', .2); setTimeout(() => beep(990, 180, 'triangle', .2), 110); }
   clearTimeout(ear.okTimer);
-  ear.okTimer = setTimeout(() => { b.classList.remove('alert'); b.textContent = 'Acertou'; }, 3500);
+  ear.okTimer = setTimeout(() => { b.classList.remove('alert'); b.textContent = T.ok; }, 3500);
 }
 function warn(words) {
   for (const w of words) {
@@ -391,21 +395,21 @@ function warn(words) {
   }
   const b = $('.taboo'), label = b.querySelector('small');
   b.classList.add('alert');
-  label.textContent = 'Ouvi: ' + words.join(', ');
+  label.textContent = T.heardTaboo(words.join(', '));
   beep(620, 100, 'triangle', .2);
   setTimeout(() => beep(440, 180, 'triangle', .2), 110);
   buzz(80);
   clearTimeout(ear.timer);
-  ear.timer = setTimeout(() => { b.classList.remove('alert'); label.textContent = 'Proibida'; }, 3500);
+  ear.timer = setTimeout(() => { b.classList.remove('alert'); label.textContent = T.taboo; }, 3500);
 }
 
-const micSwitch = () => `<label class="switch" for="listen">Microfone<input type="checkbox" role="switch" id="listen" aria-describedby="micstate" ${S.cfg.listen && Listen.supported() ? 'checked' : ''} ${Listen.supported() ? '' : 'disabled'}></label>`;
-const micRow = test => `<div class="panel microw">${micSwitch()}<p class="hint" id="micstate" role="status">${micText()}</p>${test && Listen.supported() ? '<button data-do="mic">Testar</button>' : ''}</div>`;
-const head = title => `<button class="back" data-do="back">Voltar</button><h1 tabindex="-1">${title}</h1>`;
-const rulesText = () => `${S.cfg.time} s · ${S.cfg.rounds} rodadas · ${S.cfg.skips === INF ? 'pulos livres' : S.cfg.skips === 0 ? 'sem pulos' : S.cfg.skips === 1 ? '1 pulo' : S.cfg.skips + ' pulos'}`;
+const micSwitch = () => `<label class="switch" for="listen">${T.mic}<input type="checkbox" role="switch" id="listen" aria-describedby="micstate" ${S.cfg.listen && Listen.supported() ? 'checked' : ''} ${Listen.supported() ? '' : 'disabled'}></label>`;
+const micRow = test => `<div class="panel microw">${micSwitch()}<p class="hint" id="micstate" role="status">${micText()}</p>${test && Listen.supported() ? `<button data-do="mic">${T.test}</button>` : ''}</div>`;
+const head = title => `<button class="back" data-do="back">${T.back}</button><h1 tabindex="-1">${title}</h1>`;
+const rulesText = () => T.rulesText(S.cfg.time, S.cfg.rounds, S.cfg.skips === INF ? Infinity : S.cfg.skips);
 function packsText() {
   const always = PACKS.filter(p => p.always).map(p => p.name).join(' + '), more = PACKS.filter(p => !p.always && isOn(p)).length;
-  return `${always}${more ? ' + ' + more : ''} · ${activeCards().length} cartas`;
+  return T.packsText(always + (more ? ' + ' + more : ''), activeCards().length);
 }
 const STAR = 'M10 1l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L10 15.6l-5.7 3.1 1.2-6.4L.8 7.8l6.4-.9z';
 function packTile(p, seen) {
@@ -414,83 +418,77 @@ function packTile(p, seen) {
     <svg class="art" viewBox="0 0 80 64" aria-hidden="true">${p.icon || ART.fan}</svg>
     <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5l4 4 8-9"/></svg>
     <span>${p.name}</span>
-    ${p.level ? `<span class="stars" role="img" aria-label="Dificuldade ${p.level} de 3">${[1, 2, 3].map(i => `<svg class="${i > p.level ? 'no' : ''}" viewBox="0 0 20 20"><path d="${STAR}"/></svg>`).join('')}</span>` : ''}
-    ${p.always ? '<small>Sempre incluído</small>' : ''}
-    <small>${n} de ${total} vistas</small><span class="meter"><i style="width:${n / total * 100}%"></i></span></button>`;
+    ${p.level ? `<span class="stars" role="img" aria-label="${T.level(p.level)}">${[1, 2, 3].map(i => `<svg class="${i > p.level ? 'no' : ''}" viewBox="0 0 20 20"><path d="${STAR}"/></svg>`).join('')}</span>` : ''}
+    ${p.always ? `<small>${T.always}</small>` : ''}
+    <small>${T.seen(n, total)}</small><span class="meter"><i style="width:${n / total * 100}%"></i></span></button>`;
 }
-
-const PRIVACY = 'O navegador pode enviar o áudio a um serviço de voz, como o da Apple ou do Google. O jogo não guarda áudio nem texto.';
 
 const SCREENS = {
   home: () => `${bird(true).replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ')}
-    <h1 tabindex="-1">Palavra Proibida</h1>
-    <div class="names">${[0, 1].map(t => `<label for="team${t}">Equipe ${t + 1}<input id="team${t}" data-name="${t}" maxlength="16" autocomplete="off" placeholder="${DEFAULT_NAMES[t]}" value="${esc(S.names[t])}"></label>`).join('')}</div>
+    <button class="lang" data-do="lang" lang="${T.other[0]}">${T.other[1]}</button>
+    <h1 tabindex="-1">${T.title}</h1>
+    <div class="names">${[0, 1].map(t => `<label for="team${t}">${T.team(t + 1)}<input id="team${t}" data-name="${t}" maxlength="16" autocomplete="off" placeholder="${DEFAULT_NAMES[t]}" value="${esc(S.names[t])}"></label>`).join('')}</div>
     <div class="panel list">
-      <button data-do="packs">Pacotes<span>${packsText()}</span></button>
-      <button data-do="rules">Regras<span>${rulesText()}</span></button>
-      <button data-do="help">Como jogar<span></span></button>
+      <button data-do="packs">${T.packs}<span>${packsText()}</span></button>
+      <button data-do="rules">${T.rules}<span>${rulesText()}</span></button>
+      <button data-do="help">${T.help}<span></span></button>
     </div>
-    <div class="dock">${micRow(true)}<button class="main" data-do="start">Começar</button></div>`,
+    <div class="dock">${micRow(true)}<button class="main" data-do="start">${T.start}</button></div>`,
 
   packs: () => {
     const seen = new Set(S.seen), n = activeCards().length;
-    return `${head('Pacotes')}
-    <p>Toque para incluir ou tirar cartas da partida.</p>
+    return `${head(T.packs)}
+    <p>${T.packsHint}</p>
     <div class="packs">${PACKS.map(p => packTile(p, seen)).join('')}</div>
-    <button class="ghost" data-do="unsee" ${S.seen.length ? '' : 'disabled'}>Zerar cartas vistas</button>
-    <div class="dock"><p class="count" role="status">${n} cartas na partida</p><button class="main" data-do="back">Pronto</button></div>`;
+    <button class="ghost" data-do="unsee" ${S.seen.length ? '' : 'disabled'}>${T.unsee}</button>
+    <div class="dock"><p class="count" role="status">${T.count(n)}</p><button class="main" data-do="back">${T.done}</button></div>`;
   },
 
-  rules: () => `${head('Regras')}
+  rules: () => `${head(T.rules)}
     <section class="panel rules">
-      ${Object.entries(OPTIONS).map(([k, [label, opts]]) => `<fieldset><legend>${label}</legend><div class="opts">${opts.map(([v, l]) => `<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}" ${S.cfg[k] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')}
+      ${Object.entries(OPTIONS).map(([k, opts]) => `<fieldset><legend>${T.options[k]}</legend><div class="opts">${opts.map(v => `<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}" ${S.cfg[k] === v ? 'checked' : ''}><span>${optionText(k, v)}</span></label>`).join('')}</div></fieldset>`).join('')}
     </section>
-    <div class="dock"><button class="main" data-do="back">Pronto</button></div>`,
+    <div class="dock"><button class="main" data-do="back">${T.done}</button></div>`,
 
-  mic: () => `${head('Microfone')}
-    <p>O jogo avisa quando ouve uma palavra proibida ou a palavra da carta. Ele não sabe quem falou, então são vocês que decidem se tocam no X ou em “Acertou”.</p>
+  mic: () => `${head(T.mic)}
+    <p>${T.micIntro}</p>
     ${micRow(false)}
-    ${Listen.supported() ? `<section class="panel" id="mic"><h2>Teste</h2>
-      <p>Fale frases com estas palavras. Teste também de longe, como quem vai adivinhar:</p>
-      <ul id="micwords">${MIC_WORDS.map(w => `<li>${w}</li>`).join('')}</ul>
-      <p id="heard" aria-label="O que o microfone ouviu"></p>
-      <div class="two"><button class="main" data-do="mictest" id="mictest">Testar</button><button class="ghost" data-do="micbeep">Tocar som</button></div>
+    ${Listen.supported() ? `<section class="panel" id="mic"><h2>${T.testTitle}</h2>
+      <p>${T.micTry}</p>
+      <ul id="micwords">${T.micWords.map(w => `<li>${w}</li>`).join('')}</ul>
+      <p id="heard" aria-label="${T.micHeard}"></p>
+      <div class="two"><button class="main" data-do="mictest" id="mictest">${T.test}</button><button class="ghost" data-do="micbeep">${T.beep}</button></div>
     </section>` : ''}
-    <section class="panel"><h2>Privacidade</h2>
-      <p class="hint">${PRIVACY}${Listen.ios() ? ' No iPhone, o microfone fica ligado entre as vezes, porque religar costuma falhar. Para desligar, use a chave acima ou feche a página.' : ''}</p>
-      <details id="micinfo"><summary>Diagnóstico do microfone</summary><pre id="miclog"></pre></details>
+    <section class="panel"><h2>${T.privacyTitle}</h2>
+      <p class="hint">${T.privacy}${Listen.ios() ? T.privacyIos : ''}</p>
+      <details id="micinfo"><summary>${T.micLog}</summary><pre id="miclog"></pre></details>
     </section>`,
 
-  help: () => `${head('Como jogar')}
-    <section class="panel"><p>Faça sua equipe adivinhar a palavra sem falar as cinco proibidas.</p>
+  help: () => `${head(T.help)}
+    <section class="panel"><p>${T.helpIntro}</p>
       <ol class="how">
-        <li>As equipes se revezam. Em cada vez, uma pessoa dá as dicas e a equipe dela tenta adivinhar.</li>
-        <li>Quem dá as dicas não pode falar a palavra, as cinco proibidas, nem partes ou variações delas.</li>
-        <li>Também não vale fazer gestos ou sons, rimar, nem usar iniciais ou abreviações.</li>
-        <li>Alguém da equipe rival acompanha a tela e toca no X se ouvir algo proibido.</li>
-        <li>Verbos só valem no infinitivo. Se a equipe disser “dormindo” em vez de “dormir”, quem dá as dicas pode avisar: “infinitivo!”.</li>
-        <li>Cada acerto vale 1 ponto. Vence quem tiver mais pontos no final.</li>
+        ${T.helpList.map(x => `<li>${x}</li>`).join('\n        ')}
       </ol>
     </section>
-    <div class="dock"><button class="main" data-do="back">Entendi</button></div>`,
+    <div class="dock"><button class="main" data-do="back">${T.helpDone}</button></div>`,
 
   // Só aparece se a pessoa começar sem nunca ter escolhido.
-  ask: () => `<button class="back" data-do="back">Voltar</button>
-    <div class="push"><h1 tabindex="-1">Jogar com o microfone?</h1></div>
-    <p>O celular escuta a partida e avisa quando alguém fala uma palavra proibida. Vocês decidem se vale.</p>
-    <p class="hint">${PRIVACY}</p>
+  ask: () => `<button class="back" data-do="back">${T.back}</button>
+    <div class="push"><h1 tabindex="-1">${T.askTitle}</h1></div>
+    <p>${T.askIntro}</p>
+    <p class="hint">${T.privacy}</p>
     <p id="micstate" role="status"></p>
-    <button class="main push" data-do="askon">Ligar o microfone</button>
-    <button class="ghost" data-do="askoff">Jogar sem</button>
-    <p class="hint">Dá para mudar depois, na tela inicial.</p>`,
+    <button class="main push" data-do="askon">${T.askOn}</button>
+    <button class="ghost" data-do="askoff">${T.askOff}</button>
+    <p class="hint">${T.askLater}</p>`,
 
   pass: () => `<p><strong>${roundLabel(S.turns.length)}</strong></p>
     ${scoreboard()}
-    <div class="push"><p>Agora é a vez de</p><h1 tabindex="-1">${esc(name(nextTeam()))}</h1></div>
-    <p>Passe o celular para quem vai dar as dicas. Alguém de ${esc(name(1 - nextTeam()))} fica ao lado, de olho nas palavras proibidas.</p>
+    <div class="push"><p>${T.passTurn}</p><h1 tabindex="-1">${esc(name(nextTeam()))}</h1></div>
+    <p>${T.passHint(esc(name(1 - nextTeam())))}</p>
     ${micRow(false)}
-    <button class="main push" data-do="ready">Estou pronto(a)</button>
-    <button class="ghost" data-do="home">Encerrar partida</button>`,
+    <button class="main push" data-do="ready">${T.ready}</button>
+    <button class="ghost" data-do="home">${T.quit}</button>`,
 
   play: () => {
     const c = byWord.get(S.card);
@@ -498,35 +496,35 @@ const SCREENS = {
     const left = S.cfg.skips - used;
     const longest = Math.max(7, ...c.w.split(' ').map(w => w.length));
     return `<div class="top"><span id="clock" role="timer"></span><span class="bar"><i></i></span>
-      ${S.cfg.listen && Listen.supported() && !S.paused ? `<svg id="ear" class="${ear.state}" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="${EAR_LABEL[ear.state]}"><path d="M13 3a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0v-5A3.5 3.5 0 0 1 13 3z" fill="currentColor"/><path d="M6 12a7 7 0 0 0 14 0M13 19v4"/><path d="M4 3l18 20"/></svg>` : ''}
-      <button class="ghost icon" data-do="pause" aria-label="${S.paused ? 'Continuar' : 'Pausar'}"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${S.paused ? 'M4 1l14 9-14 9z' : 'M3 2h5v16H3zM12 2h5v16h-5z'}"/></svg></button></div>
-    ${S.paused ? `<div class="push"><h1 tabindex="-1">Jogo pausado</h1><p>A carta fica escondida até você continuar.</p></div>
-      <button class="main push" data-do="pause">Continuar</button><button class="ghost" data-do="home">Encerrar partida</button>`
-    : `<section class="panel card pop"><h1 tabindex="-1" class="${ear.guessed ? 'guessed' : ''}" style="--n:${longest}">${c.w}</h1><ul aria-label="Palavras proibidas">${c.t.map(t => `<li class="${ear.heard.has(t) ? 'heard' : ''}">${t}</li>`).join('')}</ul></section>
-      <div class="acts"><button class="main" data-r="ok" aria-live="polite">Acertou</button>
-      <button class="ghost" data-r="skip" ${left > 0 ? '' : 'disabled'}>Pular<small>${S.cfg.skips === INF ? 'ilimitado' : left === 1 ? 'resta 1' : 'restam ' + Math.max(0, left)}</small></button>
-      <button class="taboo" data-r="taboo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l16 16M21 5L5 21"/></svg><small role="status">Proibida</small></button></div>`}`;
+      ${S.cfg.listen && Listen.supported() && !S.paused ? `<svg id="ear" class="${ear.state}" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="${T.ear[ear.state]}"><path d="M13 3a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0v-5A3.5 3.5 0 0 1 13 3z" fill="currentColor"/><path d="M6 12a7 7 0 0 0 14 0M13 19v4"/><path d="M4 3l18 20"/></svg>` : ''}
+      <button class="ghost icon" data-do="pause" aria-label="${S.paused ? T.resume : T.pause}"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${S.paused ? 'M4 1l14 9-14 9z' : 'M3 2h5v16H3zM12 2h5v16h-5z'}"/></svg></button></div>
+    ${S.paused ? `<div class="push"><h1 tabindex="-1">${T.paused}</h1><p>${T.pausedHint}</p></div>
+      <button class="main push" data-do="pause">${T.resume}</button><button class="ghost" data-do="home">${T.quit}</button>`
+    : `<section class="panel card pop"><h1 tabindex="-1" class="${ear.guessed ? 'guessed' : ''}" style="--n:${longest}">${c.w}</h1><ul aria-label="${T.tabooList}">${c.t.map(t => `<li class="${ear.heard.has(t) ? 'heard' : ''}">${t}</li>`).join('')}</ul></section>
+      <div class="acts"><button class="main" data-r="ok" aria-live="polite">${T.ok}</button>
+      <button class="ghost" data-r="skip" ${left > 0 ? '' : 'disabled'}>${T.skip}<small>${T.skipsLeft(S.cfg.skips === INF ? Infinity : Math.max(0, left))}</small></button>
+      <button class="taboo" data-r="taboo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l16 16M21 5L5 21"/></svg><small role="status">${T.taboo}</small></button></div>`}`;
   },
 
   recap: () => {
     const t = turn(), p = points([t]);
     const last = S.turns.length >= S.limit;
-    return `<div><p>Fim da vez de ${esc(name(t.team))}</p><h1 tabindex="-1">${signed(p[t.team])} ${Math.abs(p[t.team]) === 1 ? 'ponto' : 'pontos'}</h1>
+    return `<div><p>${T.turnOver(esc(name(t.team)))}</p><h1 tabindex="-1">${T.points(signed(p[t.team]), Math.abs(p[t.team]) === 1)}</h1>
       ${p[1 - t.team] ? `<p>${esc(name(1 - t.team))}: ${signed(p[1 - t.team])}</p>` : ''}</div>
     ${scoreboard()}
-    <section class="panel"><p class="hint">Marcou errado? Toque na carta para corrigir.</p>
+    <section class="panel"><p class="hint">${T.fix}</p>
       <ul class="cards">${t.cards.map((c, i) => `<li><button id="fix${i}" data-fix="${i}">${c.w}<b class="${c.r}">${RESULTS[c.r]}</b></button></li>`).join('')}</ul></section>
-    <button class="main push" data-do="next">${last ? 'Ver resultado' : 'Próxima equipe'}</button>`;
+    <button class="main push" data-do="next">${last ? T.seeResult : T.nextTeam}</button>`;
   },
 
   end: () => {
     const p = points(S.turns), tie = p[0] === p[1], w = p[0] > p[1] ? 0 : 1;
-    return `${bird(tie)}<div>${tie ? '<h1 tabindex="-1">Empate!</h1><p>Mais uma vez para cada equipe decide a partida.</p>'
-      : `<p>Vitória de</p><h1 tabindex="-1">${esc(name(w))}</h1>`}</div>
+    return `${bird(tie)}<div>${tie ? `<h1 tabindex="-1">${T.tie}</h1><p>${T.tieHint}</p>`
+      : `<p>${T.winner}</p><h1 tabindex="-1">${esc(name(w))}</h1>`}</div>
     ${scoreboard()}
-    ${tie ? '<button class="main push" data-do="tie">Desempate</button><button class="ghost" data-do="start">Jogar de novo</button>'
-      : '<button class="main push" data-do="start">Jogar de novo</button>'}
-    <button class="ghost" data-do="home">Voltar ao início</button>`;
+    ${tie ? `<button class="main push" data-do="tie">${T.tiebreak}</button><button class="ghost" data-do="start">${T.again}</button>`
+      : `<button class="main push" data-do="start">${T.again}</button>`}
+    <button class="ghost" data-do="home">${T.home}</button>`;
   },
 };
 
@@ -612,6 +610,11 @@ const DO = {
   askoff() { S.cfg.listen = false; mic.stop(); begin(); },
   back() { if (S.screen === 'mic' && !S.cfg.listen) mic.stop(); go('home'); },
   packs() { go('packs'); }, rules() { go('rules'); }, mic() { ear.testFrom = ear.words; go('mic'); }, help() { go('help'); },
+  lang() {
+    mic.stop();
+    try { localStorage.setItem(LANG_KEY, T.other[0]); } catch {}
+    location.search = '?lang=' + T.other[0];
+  },
   unsee() { S.seen = []; render(false); },
   ready() {
     S.turns.push({ team: nextTeam(), cards: [] });
@@ -662,7 +665,7 @@ app.addEventListener('input', e => {
     showEar();
   }
   else if (el.dataset.name) S.names[el.dataset.name] = el.value;
-  else if (el.type === 'radio') S.cfg[el.name] = OPTIONS[el.name][1].find(([v]) => String(v) === el.value)[0];
+  else if (el.type === 'radio') S.cfg[el.name] = OPTIONS[el.name].find(v => String(v) === el.value);
   save();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mic.stop(); pause(); } });
