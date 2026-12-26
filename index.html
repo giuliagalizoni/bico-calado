@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Palavra Proibida</title>
-<meta name="claude:search" content="A party word-guessing game in Brazilian Portuguese for two teams sharing one phone. Players describe a word without saying five forbidden words before time runs out. Round time, number of rounds, skips and penalties are adjustable, and an optional microphone mode listens and signals when someone says a forbidden word or the right answer. Yellow start screen with a blue macaw whose beak is taped shut with an X.">
+<meta name="claude:search" content="A party word-guessing game in Brazilian Portuguese for two teams sharing one phone. Players describe a word without saying five forbidden words before time runs out. Round time, number of rounds, skips and penalties are adjustable, card packs by difficulty and theme can be switched on or off, and an optional microphone mode listens and signals when someone says a forbidden word or the right answer. Yellow start screen with a blue macaw whose beak is taped shut with an X.">
 <meta name="description" content="Jogo de adivinhar palavras para duas equipes e um celular: faça sua equipe acertar sem falar as cinco proibidas.">
 <meta property="og:title" content="Palavra Proibida">
 <meta property="og:description" content="Jogo de adivinhar palavras para duas equipes e um celular: faça sua equipe acertar sem falar as cinco proibidas.">
@@ -17,7 +17,8 @@ body[data-field=a]{--field:var(--a)}
 body[data-field=b]{--field:var(--b)}
 #app{max-width:480px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1,h2,p,ul,ol,dl{margin:0}
-h1{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.02em;outline:0;overflow-wrap:anywhere}
+h1{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
+h1:focus-visible{outline:0!important}
 h2{font-size:22px;line-height:1.15;font-weight:800}
 button,input{font:inherit;color:inherit}
 button{border:0;border-radius:18px;min-height:56px;padding:10px 18px;font-weight:800;font-size:19px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -35,11 +36,15 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 
 /* Início */
 .bird{display:block;width:calc(100% + 32px);margin:-16px -16px 0;max-height:300px}
+.setup.home{gap:12px}
+.home .bird{max-height:none;aspect-ratio:390/200}
+.home h1{font-size:min(44px,11.4vw);text-align:center}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .names label{font-weight:700;font-size:15px;color:#fff;border-radius:18px;padding:10px 12px 12px;background:var(--a)}
 .names label+label{background:var(--b)}
 .names input{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:10px;padding:0 10px;background:#fff;color:var(--ink);font-weight:800}
 fieldset{border:0;padding:0;margin:18px 0 0}
+fieldset:first-child{margin-top:0}
 legend{font-weight:700;padding:0 0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opts label{position:relative;flex:1 1 auto}
@@ -49,15 +54,45 @@ legend{font-weight:700;padding:0 0 6px}
 .opts :focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
 .how{padding-left:22px;margin-top:10px;display:grid;gap:8px}
 
+/* Preparação */
+.list{padding:4px 18px}
+.list button{width:100%;min-height:50px;padding:6px 0;border-radius:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-size:17px;line-height:1.2}
+.list button+button{border-top:1px solid #1c123822}
+.list span{margin-left:auto;text-align:right;font-size:15px;font-weight:600}
+.list button::after,.back::before{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 4px;background:none;font-size:17px}
+.back::before{transform:rotate(-135deg)}
+.setup:not(.home) h1{font-size:36px}
+.dock{position:sticky;bottom:0;margin:auto -16px -16px;padding:10px 16px max(16px,env(safe-area-inset-bottom));background:var(--field);display:grid;gap:10px;z-index:1}
+.dock .main{min-height:60px;font-size:22px}
+.microw{padding:8px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;border-radius:18px}
+.microw .switch{grid-column:1/-1;margin:0}
+.microw .hint{line-height:1.3}
+.microw button{min-height:44px;padding:0 4px;background:none;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pack{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:20px;background:#fff;color:var(--ink);line-height:1.15;font-size:18px;text-align:center}
+.pack svg.art{width:100%;height:84px;padding:8px 0;border-radius:12px;background:#f0edf7}
+.pack[aria-pressed=true]{background:var(--b);color:#fff}
+.pack[data-kind=mix][aria-pressed=true]{background:var(--a)}
+.pack[data-kind=always]{background:var(--ink);color:#fff;opacity:1}
+.pack small{font-size:14px;font-weight:600}
+.pack .tick{position:absolute;right:-5px;top:-5px;width:30px;height:30px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--field);padding:7px;display:none}
+.pack[aria-pressed=true] .tick{display:block}
+.stars{display:flex;gap:3px}
+.stars svg{width:18px;height:18px;fill:var(--sun)}
+.stars .no{fill:currentColor;opacity:.25}
+.meter{width:100%;height:6px;border-radius:3px;background:#8886;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sun)}
+.count{text-align:center;font-weight:700}
+
 /* Escuta */
-.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:700;margin-top:12px;min-height:44px;cursor:pointer}
-.switch input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:34px;margin:0;border-radius:17px;background:#b9b2cc;position:relative;cursor:pointer}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:700;min-height:44px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:34px;margin:0;border-radius:17px;background:#8d84a6;position:relative;cursor:pointer}
 .switch input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 .switch input:checked{background:var(--b)}
 .switch input:checked::after{transform:translateX(22px)}
 .switch input:disabled{opacity:.45}
-#mic{margin:14px 0;display:grid;gap:12px}
-#mic[hidden]{display:none}
+#mic{display:grid;gap:12px}
 #micwords{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 #micwords li{border-radius:10px;padding:6px 12px;background:#f0edf7;font-weight:700}
 #micwords .hit{background:var(--a);color:#fff}
@@ -115,6 +150,7 @@ legend{font-weight:700;padding:0 0 6px}
 .cards b{flex:none;font-size:15px;border-radius:10px;padding:5px 10px;min-width:92px;text-align:center;background:#f0edf7}
 .cards .ok{background:var(--sun)}.cards .taboo{background:var(--ink)}
 .hint{font-size:15px}
+@media(max-height:720px){.home .bird{width:auto;height:112px;margin-inline:auto}}
 @media(max-height:600px){.acts .main{min-height:56px}.play{gap:8px!important;padding-block:10px!important}}
 @media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
 </style>
@@ -139,16 +175,16 @@ const OPTIONS = {
   skip:   ['Ao pular uma carta', [['free', 'Grátis'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
   taboo:  ['Ao falar uma palavra proibida', [['free', 'Sem pontos'], ['self', '−1 para a equipe'], ['rival', '+1 para o rival']]],
 };
+const DEFAULT_PACKS = ['facil', 'medio'];
 const RESULTS = { ok: 'Acertou', skip: 'Pulou', taboo: 'Proibida', none: 'Não valeu' };
 const DEFAULT_NAMES = ['Araras', 'Onças'];
 
 // Todo o estado do jogo. É salvo a cada mudança para sobreviver a um recarregamento.
 let S = {
-  screen: 'home',            // home | pass | play | recap | end
+  screen: 'home',            // SETUP | pass | play | recap | end
   names: [...DEFAULT_NAMES],
-  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: false },
-  deck: [],                  // palavras ainda não usadas
-  deckOf: 0,                 // tamanho do baralho quando foi embaralhado
+  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...DEFAULT_PACKS] },   // listen null = ainda não escolheu
+  seen: [],                  // palavras já vistas, de todos os pacotes
   turns: [],                 // { team, cards: [{ w, r }] }
   limit: 0,                  // total de vezes na partida
   card: null,
@@ -157,6 +193,7 @@ let S = {
 };
 let endAt = 0, ticker = 0, lastTap = 0, lastBeep = 0, lock = null, audio = null;
 
+const SETUP = ['home', 'packs', 'rules', 'mic', 'help', 'ask'];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const name = t => S.names[t].trim() || DEFAULT_NAMES[t];
 const turn = () => S.turns[S.turns.length - 1];
@@ -177,19 +214,23 @@ function points(turns) {
   return p;
 }
 
+const isOn = p => !!p.always || S.cfg.packs.includes(p.id);
+const activeCards = () => PACKS.filter(isOn).flatMap(p => p.cards);
+
+// Sorteia entre as cartas ainda não vistas dos pacotes ligados.
 function draw() {
-  if (!S.deck.length) {
-    const used = new Set(turn().cards.map(c => c.w));
-    const d = CARDS.map(c => c.w).filter(w => !used.has(w));
-    if (!d.length) d.push(...byWord.keys());
-    for (let i = d.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [d[i], d[j]] = [d[j], d[i]];
-    }
-    S.deck = d;
-    S.deckOf = CARDS.length;
+  const pool = activeCards().map(c => c.w);
+  let seen = new Set(S.seen), left = pool.filter(w => !seen.has(w));
+  if (!left.length) {
+    // Acabaram: recomeça só estes pacotes, sem repetir carta na mesma vez.
+    const inPool = new Set(pool), now = turn().cards.map(c => c.w).filter(w => inPool.has(w));
+    S.seen = [...S.seen.filter(w => !inPool.has(w)), ...new Set(now)];
+    seen = new Set(S.seen);
+    left = pool.filter(w => !seen.has(w));
+    if (!left.length) left = pool;
   }
-  S.card = S.deck.pop();
+  S.card = left[Math.floor(Math.random() * left.length)];
+  if (!seen.has(S.card)) S.seen.push(S.card);
   newCard();
 }
 
@@ -247,7 +288,6 @@ const MIC_WORDS = ['chocolate', 'festa', 'doce', 'granulado', 'aniversário'];
 const MIC = {
   starting: 'Ligando o microfone…',
   on: 'Ouvindo. Pode falar.',
-  stopped: 'Microfone desligado.',
   unsupported: 'Este navegador não oferece escuta. Abra no Safari ou no Chrome, fora do app do Claude.',
   'not-allowed': 'Microfone não liberado. Se você acabou de permitir, tente de novo. No app do Claude não funciona: abra no Safari.',
   'audio-capture': 'Nenhum microfone encontrado.',
@@ -275,7 +315,7 @@ const ear = {
 // Um só microfone para o teste e para o jogo.
 const mic = Listen.listener({
   onText(text, session, others = []) {
-    if (S.screen === 'home') return showTest(text);
+    if (SETUP.includes(S.screen)) showTest(text);
     const said = Listen.tokens(text);
     // O navegador corrige o texto enquanto ouve. O que mudou depois da parte igual volta a contar,
     // senão uma correção mais curta esconderia as próximas palavras.
@@ -290,10 +330,18 @@ const mic = Listen.listener({
     if (fresh.length) warn(fresh);
     if (!ear.guessed && [now, ...others.map(x => Listen.tokens(x).slice(ear.from))].some(x => Listen.guessed(card, x))) cheer(!fresh.length);
   },
-  onState(state, reason) { ear.state = state; ear.reason = reason || ''; showEar(); },
+  onState(state, reason) { ear.state = state; ear.reason = reason || ''; showEar();
+    if (state === 'on' && S.screen === 'ask') begin();   // permissão dada: segue para o jogo
+  },
 });
 const EAR_LABEL = { on: 'Microfone ouvindo', starting: 'Ligando o microfone', off: 'Microfone desligado' };
-const micText = () => ear.state === 'off' ? (ear.reason ? MIC[ear.reason] || MIC.unstable : '') : MIC[ear.state];
+const micText = () => {
+  if (!Listen.supported()) return MIC.unsupported;
+  if (ear.state !== 'off') return MIC[ear.state];
+  if (ear.reason && ear.reason !== 'stopped') return MIC[ear.reason] || MIC.unstable;
+  if (S.screen === 'ask') return '';
+  return S.cfg.listen ? 'Ligado. Começa a ouvir em cada vez.' : 'Avisa quando ouve uma palavra proibida.';
+};
 function showTest(text) {
   if (!$('#heard')) return;
   $('#heard').textContent = text;
@@ -303,8 +351,8 @@ function showTest(text) {
 function showEar() {
   const i = $('#ear'), on = ear.state !== 'off';
   if (i) { i.setAttribute('class', ear.state); i.setAttribute('aria-label', EAR_LABEL[ear.state]); }
+  if ($('#micstate')) $('#micstate').textContent = micText();
   if ($('#mictest')) {
-    if (Listen.supported()) $('#micstate').textContent = micText();
     $('#mictest').textContent = on ? 'Parar' : 'Testar';
     $('#mictest').dataset.on = on ? '1' : '';
   }
@@ -346,29 +394,70 @@ function warn(words) {
   ear.timer = setTimeout(() => { b.classList.remove('alert'); label.textContent = 'Proibida'; }, 3500);
 }
 
+const micSwitch = () => `<label class="switch" for="listen">Microfone<input type="checkbox" role="switch" id="listen" aria-describedby="micstate" ${S.cfg.listen && Listen.supported() ? 'checked' : ''} ${Listen.supported() ? '' : 'disabled'}></label>`;
+const micRow = test => `<div class="panel microw">${micSwitch()}<p class="hint" id="micstate" role="status">${micText()}</p>${test && Listen.supported() ? '<button data-do="mic">Testar</button>' : ''}</div>`;
+const head = title => `<button class="back" data-do="back">Voltar</button><h1 tabindex="-1">${title}</h1>`;
+const rulesText = () => `${S.cfg.time} s · ${S.cfg.rounds} rodadas · ${S.cfg.skips === INF ? 'pulos livres' : S.cfg.skips === 0 ? 'sem pulos' : S.cfg.skips === 1 ? '1 pulo' : S.cfg.skips + ' pulos'}`;
+function packsText() {
+  const always = PACKS.filter(p => p.always).map(p => p.name).join(' + '), more = PACKS.filter(p => !p.always && isOn(p)).length;
+  return `${always}${more ? ' + ' + more : ''} · ${activeCards().length} cartas`;
+}
+const STAR = 'M10 1l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L10 15.6l-5.7 3.1 1.2-6.4L.8 7.8l6.4-.9z';
+function packTile(p, seen) {
+  const n = p.cards.filter(c => seen.has(c.w)).length, total = p.cards.length;
+  return `<button class="pack" id="pack-${p.id}" data-pack="${p.id}" data-kind="${p.always ? 'always' : p.level ? 'mix' : 'theme'}" aria-pressed="${isOn(p)}" ${p.always ? 'aria-disabled="true"' : ''}>
+    <svg class="art" viewBox="0 0 80 64" aria-hidden="true">${p.icon || ART.fan}</svg>
+    <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5l4 4 8-9"/></svg>
+    <span>${p.name}</span>
+    ${p.level ? `<span class="stars" role="img" aria-label="Dificuldade ${p.level} de 3">${[1, 2, 3].map(i => `<svg class="${i > p.level ? 'no' : ''}" viewBox="0 0 20 20"><path d="${STAR}"/></svg>`).join('')}</span>` : ''}
+    ${p.always ? '<small>Sempre incluído</small>' : ''}
+    <small>${n} de ${total} vistas</small><span class="meter"><i style="width:${n / total * 100}%"></i></span></button>`;
+}
+
+const PRIVACY = 'O navegador pode enviar o áudio a um serviço de voz, como o da Apple ou do Google. O jogo não guarda áudio nem texto.';
+
 const SCREENS = {
-  home: () => `${bird(true)}
+  home: () => `${bird(true).replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ')}
     <h1 tabindex="-1">Palavra Proibida</h1>
-    <p>Faça sua equipe adivinhar a palavra sem falar as cinco proibidas.</p>
     <div class="names">${[0, 1].map(t => `<label for="team${t}">Equipe ${t + 1}<input id="team${t}" data-name="${t}" maxlength="16" autocomplete="off" placeholder="${DEFAULT_NAMES[t]}" value="${esc(S.names[t])}"></label>`).join('')}</div>
-    <button class="main" data-do="start">Começar</button>
-    <section class="panel"><h2>Regras da partida</h2>
+    <div class="panel list">
+      <button data-do="packs">Pacotes<span>${packsText()}</span></button>
+      <button data-do="rules">Regras<span>${rulesText()}</span></button>
+      <button data-do="help">Como jogar<span></span></button>
+    </div>
+    <div class="dock">${micRow(true)}<button class="main" data-do="start">Começar</button></div>`,
+
+  packs: () => {
+    const seen = new Set(S.seen), n = activeCards().length;
+    return `${head('Pacotes')}
+    <p>Toque para incluir ou tirar cartas da partida.</p>
+    <div class="packs">${PACKS.map(p => packTile(p, seen)).join('')}</div>
+    <button class="ghost" data-do="unsee" ${S.seen.length ? '' : 'disabled'}>Zerar cartas vistas</button>
+    <div class="dock"><p class="count" role="status">${n} cartas na partida</p><button class="main" data-do="back">Pronto</button></div>`;
+  },
+
+  rules: () => `${head('Regras')}
+    <section class="panel rules">
       ${Object.entries(OPTIONS).map(([k, [label, opts]]) => `<fieldset><legend>${label}</legend><div class="opts">${opts.map(([v, l]) => `<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}" ${S.cfg[k] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')}
     </section>
-    <section class="panel"><h2>Escuta pelo microfone</h2>
-      <p class="hint">O jogo avisa quando ouve uma palavra proibida ou a palavra da carta. Ele não sabe quem falou, então são vocês que decidem se tocam no X ou em “Acertou”.</p>
-      <label class="switch" for="listen">Usar o microfone<input type="checkbox" role="switch" id="listen" ${S.cfg.listen ? 'checked' : ''} ${Listen.supported() ? '' : 'disabled'}></label>
-      <p class="hint" id="micstate" role="status">${Listen.supported() ? '' : MIC.unsupported}</p>
-      <div id="mic" ${S.cfg.listen && Listen.supported() ? '' : 'hidden'}>
-        <p>Para testar, fale frases com estas palavras. Teste também de longe, como quem vai adivinhar:</p>
-        <ul id="micwords">${MIC_WORDS.map(w => `<li>${w}</li>`).join('')}</ul>
-        <p id="heard" aria-label="O que o microfone ouviu"></p>
-        <div class="two"><button class="main" data-do="mictest" id="mictest">Testar</button><button class="ghost" data-do="micbeep">Tocar som</button></div>
-      </div>
-      <p class="hint">O navegador pode enviar o áudio a um serviço de voz, como o da Apple ou do Google. O jogo não guarda áudio nem texto.${Listen.ios() ? ' No iPhone, o microfone fica ligado entre as vezes, porque religar costuma falhar. Para desligar, toque em “Parar” ou feche a página.' : ''}</p>
+    <div class="dock"><button class="main" data-do="back">Pronto</button></div>`,
+
+  mic: () => `${head('Microfone')}
+    <p>O jogo avisa quando ouve uma palavra proibida ou a palavra da carta. Ele não sabe quem falou, então são vocês que decidem se tocam no X ou em “Acertou”.</p>
+    ${micRow(false)}
+    ${Listen.supported() ? `<section class="panel" id="mic"><h2>Teste</h2>
+      <p>Fale frases com estas palavras. Teste também de longe, como quem vai adivinhar:</p>
+      <ul id="micwords">${MIC_WORDS.map(w => `<li>${w}</li>`).join('')}</ul>
+      <p id="heard" aria-label="O que o microfone ouviu"></p>
+      <div class="two"><button class="main" data-do="mictest" id="mictest">Testar</button><button class="ghost" data-do="micbeep">Tocar som</button></div>
+    </section>` : ''}
+    <section class="panel"><h2>Privacidade</h2>
+      <p class="hint">${PRIVACY}${Listen.ios() ? ' No iPhone, o microfone fica ligado entre as vezes, porque religar costuma falhar. Para desligar, use a chave acima ou feche a página.' : ''}</p>
       <details id="micinfo"><summary>Diagnóstico do microfone</summary><pre id="miclog"></pre></details>
-    </section>
-    <section class="panel"><h2>Como jogar</h2>
+    </section>`,
+
+  help: () => `${head('Como jogar')}
+    <section class="panel"><p>Faça sua equipe adivinhar a palavra sem falar as cinco proibidas.</p>
       <ol class="how">
         <li>As equipes se revezam. Em cada vez, uma pessoa dá as dicas e a equipe dela tenta adivinhar.</li>
         <li>Quem dá as dicas não pode falar a palavra, as cinco proibidas, nem partes ou variações delas.</li>
@@ -377,13 +466,24 @@ const SCREENS = {
         <li>Verbos só valem no infinitivo. Se a equipe disser “dormindo” em vez de “dormir”, quem dá as dicas pode avisar: “infinitivo!”.</li>
         <li>Cada acerto vale 1 ponto. Vence quem tiver mais pontos no final.</li>
       </ol>
-    </section>`,
+    </section>
+    <div class="dock"><button class="main" data-do="back">Entendi</button></div>`,
+
+  // Só aparece se a pessoa começar sem nunca ter escolhido.
+  ask: () => `<button class="back" data-do="back">Voltar</button>
+    <div class="push"><h1 tabindex="-1">Jogar com o microfone?</h1></div>
+    <p>O celular escuta a partida e avisa quando alguém fala uma palavra proibida. Vocês decidem se vale.</p>
+    <p class="hint">${PRIVACY}</p>
+    <p id="micstate" role="status"></p>
+    <button class="main push" data-do="askon">Ligar o microfone</button>
+    <button class="ghost" data-do="askoff">Jogar sem</button>
+    <p class="hint">Dá para mudar depois, na tela inicial.</p>`,
 
   pass: () => `<p><strong>${roundLabel(S.turns.length)}</strong></p>
     ${scoreboard()}
     <div class="push"><p>Agora é a vez de</p><h1 tabindex="-1">${esc(name(nextTeam()))}</h1></div>
     <p>Passe o celular para quem vai dar as dicas. Alguém de ${esc(name(1 - nextTeam()))} fica ao lado, de olho nas palavras proibidas.</p>
-    ${S.cfg.listen && ear.state === 'off' && ear.reason && ear.reason !== 'stopped' ? `<p class="hint">Microfone: ${micText()}</p>` : ''}
+    ${micRow(false)}
     <button class="main push" data-do="ready">Estou pronto(a)</button>
     <button class="ghost" data-do="home">Encerrar partida</button>`,
 
@@ -426,7 +526,7 @@ const SCREENS = {
 };
 
 function field() {
-  if (S.screen === 'home') return '';
+  if (SETUP.includes(S.screen)) return '';
   if (S.screen === 'pass') return 'ab'[nextTeam()];
   if (S.screen === 'end') { const p = points(S.turns); return p[0] === p[1] ? '' : p[0] > p[1] ? 'a' : 'b'; }
   return 'ab'[turn().team];
@@ -435,14 +535,14 @@ function field() {
 function render(focus = true) {
   const f = field();
   document.body.dataset.field = f;
-  app.className = (f ? 'team ' : '') + (S.screen === 'play' ? 'play' : '');
+  app.className = (f ? 'team ' : '') + (SETUP.includes(S.screen) ? 'setup ' : '') + S.screen;
   app.innerHTML = SCREENS[S.screen]();
   if (S.screen === 'play') showClock();
   showEar();
   if (focus) { scrollTo(0, 0); $('h1')?.focus({ preventScroll: true }); }
   save();
 }
-const go = screen => { if (S.screen === 'home' && !Listen.ios()) mic.stop(); S.screen = screen; render(); };
+const go = screen => { if (SETUP.includes(S.screen) && !SETUP.includes(screen) && !Listen.ios()) mic.stop(); S.screen = screen; render(); };
 
 function showClock() {
   const s = Math.ceil(S.left / 1000);
@@ -499,8 +599,15 @@ function mark(r) {
   render();
 }
 
+function begin() { if (!S.cfg.listen) mic.stop(); S.turns = []; S.limit = S.cfg.rounds * 2; go('pass'); }
+
 const DO = {
-  start() { S.turns = []; S.limit = S.cfg.rounds * 2; go('pass'); },
+  start() { if (Listen.supported() && S.cfg.listen === null) go('ask'); else begin(); },
+  askon() { S.cfg.listen = true; if (ear.state === 'on') begin(); else { save(); mic.start(); } },
+  askoff() { S.cfg.listen = false; mic.stop(); begin(); },
+  back() { if (S.screen === 'mic' && !S.cfg.listen) mic.stop(); go('home'); },
+  packs() { go('packs'); }, rules() { go('rules'); }, mic() { go('mic'); }, help() { go('help'); },
+  unsee() { S.seen = []; render(false); },
   ready() {
     S.turns.push({ team: nextTeam(), cards: [] });
     draw();
@@ -520,12 +627,19 @@ app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   // Evita que um toque duplo marque duas cartas ou pule uma tela.
-  if (b.dataset.fix === undefined) {
+  if (b.dataset.fix === undefined && !b.dataset.pack) {
     if (Date.now() - lastTap < 300) return;
     lastTap = Date.now();
   }
   unlockAudio();
   if (b.dataset.r) mark(b.dataset.r);
+  else if (b.dataset.pack) {
+    const id = b.dataset.pack, on = S.cfg.packs;
+    if (PACKS.find(p => p.id === id).always) return;
+    S.cfg.packs = on.includes(id) ? on.filter(x => x !== id) : [...on, id];
+    render(false);
+    $('#' + b.id).focus({ preventScroll: true });
+  }
   else if (b.dataset.do) DO[b.dataset.do]();
   else if (b.dataset.fix !== undefined) {
     const c = turn().cards[b.dataset.fix], ks = Object.keys(RESULTS);
@@ -538,9 +652,9 @@ app.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'listen') {
     S.cfg.listen = el.checked;
-    $('#mic').hidden = !el.checked;
-    if (!el.checked) mic.stop();
-    else if (!$('#mictest').dataset.on) testMic();   // pede a permissão já aqui, não no meio do jogo
+    if (el.checked) mic.start();   // pede a permissão já aqui, não no meio do jogo
+    else mic.stop();
+    showEar();
   }
   else if (el.dataset.name) S.names[el.dataset.name] = el.value;
   else if (el.type === 'radio') S.cfg[el.name] = OPTIONS[el.name][1].find(([v]) => String(v) === el.value)[0];
@@ -553,9 +667,12 @@ function boot(d) {
   let old = d?.S;
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (old?.cfg && SCREENS[old.screen]) {
-    S = { ...S, ...old, cfg: { ...S.cfg, ...old.cfg } };
-    // Se entraram cartas novas, embaralha tudo de novo na próxima compra.
-    S.deck = S.deckOf === CARDS.length ? S.deck.filter(w => byWord.has(w)) : [];
+    const { deck, deckOf, ...keep } = old;
+    // Antes dos pacotes, o microfone vinha desligado sem perguntar: só "ligado" conta como escolha.
+    const listen = old.cfg.packs ? old.cfg.listen : old.cfg.listen || null;
+    S = { ...S, ...keep, cfg: { ...S.cfg, ...old.cfg, listen } };
+    S.cfg.packs = S.cfg.packs.filter(id => PACKS.some(p => p.id === id));
+    S.seen = S.seen.filter(w => byWord.has(w));
     if (S.screen === 'play') {
       if (byWord.has(S.card)) S.paused = true;   // recarregou no meio da vez: volta pausado
       else S.screen = 'home';
