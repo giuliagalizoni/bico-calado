@@ -91,7 +91,12 @@ Use a short lowercase id, such as `de`, `fr` or `zh-tw`. The examples use `de`.
 
 5. **README.md**: add the language to the list.
 
-Languages written right to left aren't supported yet.
+**Right-to-left languages** (Persian, Arabic, Hebrew, Urdu...) are welcome. Cards and texts already work, but the layout still runs left to right. You can fix it in the same pull request, or open an issue and we'll sort it out together. It needs:
+
+- `dir="rtl"` on the page for that language, set in `index.html` where `document.documentElement.lang` is set
+- Styles in `index.html` that say `left` or `right` changed to follow the text direction: arrows, language menu, microphone switch, timer bar, alignment
+- A look at every screen for scores like "−2" and Latin names that end up in the wrong order
+- Portuguese and English looking exactly as before
 
 ### Microphone (optional)
 
