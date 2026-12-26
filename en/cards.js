@@ -1,7 +1,5 @@
-// English card packs. Same format as PACKS_PT, explained at the top of cards.js; the drawings (ART) live there too.
-// Written for English speakers anywhere, not translated from the Portuguese packs.
-// alt = other names or spellings for the same answer (US/UK). colour/color and similar are handled in listen.js.
-const PACKS_EN = [
+// Card packs in English, for speakers anywhere. The format and the card rules are in AGENTS.md.
+LANGS.en.packs = [
   { id: "basics", name: "Basics", always: true, icon: ART.stack, cards: [
     { w: "Beach", t: ["sand", "sea", "sun", "swim", "wave"] },
     { w: "Bakery", t: ["bread", "cake", "oven", "shop", "fresh"] },

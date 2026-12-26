@@ -1,28 +1,5 @@
-// Pacotes de cartas. Para adicionar um, copie um bloco de PACKS_PT e troque o conteúdo:
-//   id      nome curto e único, sem acento (não mude depois: é o que fica salvo no celular)
-//   name    nome que aparece no jogo
-//   level   opcional, de 1 a 3 estrelas
-//   always  opcional, sempre incluído
-//   icon    opcional, um dos ART abaixo; sem ele, usa um desenho padrão
-//   cards   w = palavra a adivinhar, t = as 5 palavras proibidas,
-//           alt (opcional) = outras grafias que o microfone pode escrever para a mesma resposta
-// Cada palavra deve aparecer em um só pacote.
-
-// Desenhos em SVG, em um quadro de 80 x 64.
-const ART = {
-  stack: '<rect x="20" y="16" width="40" height="44" rx="6" fill="#1c1238"/><rect x="20" y="10" width="40" height="44" rx="6" fill="#d1234a"/><rect x="20" y="4" width="40" height="44" rx="6" fill="#fff" stroke="#1c1238" stroke-width="2"/><path d="M20 10a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v8H20z" fill="#ffc42e" stroke="#1c1238" stroke-width="2"/><path d="M30 27h20" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M32 34h16" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M32 41h16" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/>',
-  fan: '<g transform="rotate(-14 40 58)"><rect x="24" y="10" width="32" height="44" rx="5" fill="#d1234a"/></g><rect x="24" y="8" width="32" height="44" rx="5" fill="#ffc42e"/><g transform="rotate(14 40 58)"><rect x="24" y="8" width="32" height="44" rx="5" fill="#fff" stroke="#1c1238" stroke-width="2"/><path d="M31 19h18" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M33 28h14" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M33 36h14" stroke="#1c1238" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>',
-  food: '<ellipse cx="40" cy="57" rx="26" ry="4" fill="#1c1238" opacity=".15"/><path d="M40 4c4 12 20 20 20 35 0 11-9 18-20 18s-20-7-20-18C20 24 36 16 40 4z" fill="#e8952c"/><path d="M40 4c4 12 20 20 20 35 0 11-9 18-20 18 12-8 14-28 0-53z" fill="#c9741a"/><path d="M29 38h.1M36 46h.1M34 30h.1M42 37h.1" stroke="#ffdf9a" stroke-width="4" stroke-linecap="round"/>',
-  kite: '<path d="M40 3l19 21-19 23-19-23z" fill="#109648"/><path d="M40 11l12 13-12 14-12-14z" fill="#ffc42e"/><circle cx="40" cy="24" r="6" fill="#1b4fd1"/><path d="M40 47c-2 6 8 6 6 11s-10 2-12 5" fill="none" stroke="#1c1238" stroke-width="2.5" stroke-linecap="round"/><path d="M42 53l8-3-1 7z" fill="#d1234a"/>',
-  star: '<path d="M40 3l8.5 18 19.5 2.5-14.5 13.5 4 19.5L40 47l-17.5 9.5 4-19.5L12 23.5 31.5 21z" fill="#ffc42e"/><path d="M22 27h16v6a7 7 0 0 1-14 0zM42 27h16l-2 6a7 7 0 0 1-14 0z" fill="#1c1238"/><path d="M36 28h8" stroke="#1c1238" stroke-width="3"/>',
-  tv: '<path d="M30 4l10 11L52 3" fill="none" stroke="#1c1238" stroke-width="3" stroke-linecap="round"/><rect x="12" y="15" width="56" height="40" rx="8" fill="#d1234a"/><rect x="18" y="21" width="34" height="28" rx="5" fill="#bfe3ff"/><path d="M31 28l12 7-12 7z" fill="#1c1238"/><circle cx="60" cy="28" r="3.5" fill="#ffc42e"/><circle cx="60" cy="39" r="3.5" fill="#ffc42e"/><path d="M22 55l-3 6M58 55l3 6" stroke="#1c1238" stroke-width="4" stroke-linecap="round"/>',
-  verb: '<path d="M12 12a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H38L24 58V44h-4a8 8 0 0 1-8-8z" fill="#1b4fd1"/><text x="40" y="32" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">-ar</text>',
-  tree: '<path d="M36 48h8v12h-8z" fill="#1c1238"/><path d="M40 8l13 17h-6l10 13h-6l9 12H20l9-12h-6l10-13h-6z" fill="#109648"/><path d="M40 1l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.600-4.9 2.600.9-5.5-4-3.9 5.5-.8z" fill="#ffc42e"/><circle cx="37" cy="26" r="3" fill="#d1234a"/><circle cx="46" cy="35" r="3" fill="#ffc42e"/><circle cx="32" cy="44" r="3" fill="#1b4fd1"/><circle cx="46" cy="45" r="3" fill="#d1234a"/>',
-  beach: '<ellipse cx="40" cy="58" rx="30" ry="5" fill="#ffc42e"/><path d="M40 8v50" stroke="#1c1238" stroke-width="4" stroke-linecap="round"/><path d="M10 34a30 28 0 0 1 60 0z" fill="#d1234a"/><path d="M28 34C28 20 33 9 40 6c7 3 12 14 12 28z" fill="#fff"/><path d="M36 34c0-14 1-24 4-28 3 4 4 14 4 28z" fill="#1b4fd1"/>',
-  case: '<path d="M30 18v-6a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6" fill="none" stroke="#1c1238" stroke-width="4"/><rect x="12" y="17" width="56" height="40" rx="7" fill="#b9682c"/><path d="M12 24a7 7 0 0 1 7-7h42a7 7 0 0 1 7 7v9c-16 8-40 8-56 0z" fill="#d98a45"/><rect x="35" y="33" width="10" height="11" rx="2.5" fill="#ffc42e" stroke="#1c1238" stroke-width="2"/>',
-};
-
-const PACKS_PT = [
+// Pacotes em português. O formato e as regras das cartas estão em AGENTS.md.
+LANGS.pt.packs = [
   { id: "basico", name: "Básico", always: true, icon: ART.stack, cards: [
     { w: "Praia", t: ["mar", "areia", "sol", "biquíni", "onda"] },
     { w: "Padaria", t: ["pão", "francês", "forno", "café", "manhã"] },
@@ -669,4 +646,3 @@ const PACKS_PT = [
     { w: "Médico", t: ["hospital", "doente", "consulta", "jaleco", "remédio"] },
   ] },
 ];
-

@@ -34,10 +34,10 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .panel :focus-visible{outline-color:var(--ink)}
 .push{margin-top:auto}
 
-/* Início */
+/* Home */
 .bird{display:block;width:calc(100% + 32px);margin:-16px -16px 0;max-height:300px}
 .setup.home{gap:12px;position:relative}
-.lang{position:absolute;right:12px;top:12px;z-index:1;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;background:#fff}
+.lang{position:absolute;right:12px;top:12px;z-index:1;height:44px;padding:0 32px 0 14px;border:0;border-radius:22px;font-family:inherit;font-size:16px;font-weight:800;color:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231c1238' stroke-width='3'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
 .home .bird{max-height:none;aspect-ratio:390/200}
 .home h1{font-size:min(44px,11.4vw);text-align:center}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -55,7 +55,7 @@ legend{font-weight:700;padding:0 0 6px}
 .opts :focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
 .how{padding-left:22px;margin-top:10px;display:grid;gap:8px}
 
-/* Preparação */
+/* Setup */
 .list{padding:4px 18px}
 .list button{width:100%;min-height:50px;padding:6px 0;border-radius:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-size:17px;line-height:1.2}
 .list button+button{border-top:1px solid #1c123822}
@@ -86,7 +86,7 @@ legend{font-weight:700;padding:0 0 6px}
 .meter i{display:block;height:100%;background:var(--sun)}
 .count{text-align:center;font-weight:700}
 
-/* Escuta */
+/* Listening */
 .switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:700;min-height:44px;cursor:pointer}
 .switch input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:34px;margin:0;border-radius:17px;background:#8d84a6;position:relative;cursor:pointer}
 .switch input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -104,14 +104,14 @@ legend{font-weight:700;padding:0 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two button{font-size:16px;min-height:48px;padding:6px 10px}
 
-/* Placar */
+/* Score */
 .score{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:#fff}
 .score div{border-radius:18px;padding:10px 14px;box-shadow:inset 0 0 0 2px #fff}
 .score .a{background:var(--a)}.score .b{background:var(--b)}
 .score dt{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score dd{margin:0;font-size:40px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
 
-/* Jogo */
+/* Play */
 .play{height:100vh;height:100dvh;min-height:0!important;gap:12px!important}
 .top{display:flex;align-items:center;gap:12px}
 #clock{font-size:46px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.9em}
@@ -144,7 +144,7 @@ legend{font-weight:700;padding:0 0 6px}
 .card .guessed{background:var(--ink);color:var(--sun)}
 .acts .main.alert{background:#fff;box-shadow:inset 0 0 0 5px var(--sun)}
 
-/* Fim da vez */
+/* End of turn */
 .cards{list-style:none;padding:0;margin-top:8px}
 .cards button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border-radius:0;padding:6px 0;border-bottom:1px solid #1c123822;text-align:left;font-size:17px;min-height:52px}
 .cards li:last-child button{border:0}
@@ -158,26 +158,37 @@ legend{font-weight:700;padding:0 0 6px}
 </head>
 <body>
 <main id="app"></main>
-<script src="text.js"></script>
-<script src="cards.js"></script>
-<script src="cards.en.js"></script>
+<script src="art.js"></script>
 <script src="listen.js"></script>
+<script>const LANGS = {};</script>
+<!-- Languages, in menu order. Each one lives in its own folder: see AGENTS.md. -->
+<script src="pt/text.js"></script>
+<script src="pt/cards.js"></script>
+<script src="pt/mic.js"></script>
+<script src="en/text.js"></script>
+<script src="en/cards.js"></script>
+<script src="en/mic.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// Idioma: o do link (?lang=en), o escolhido no botão, o de uma partida já salva ou o do celular.
+// Language: from the link (?lang=en), the menu, an existing Portuguese save, or the phone. English otherwise.
+// Never rename these keys or the "save" of a language: people would lose their games.
 const LANG_KEY = 'palavra-proibida-idioma';
 const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const LANG = [new URLSearchParams(location.search).get('lang'), stored(LANG_KEY)].find(l => Object.hasOwn(TEXT, l))
-  || (stored(TEXT.pt.key) || /^pt/i.test(navigator.language) ? 'pt' : 'en');
-const T = TEXT[LANG], KEY = T.key;
-const PACKS = LANG === 'en' ? PACKS_EN : PACKS_PT;
+const phone = (navigator.language || '').toLowerCase();
+const LANG = [new URLSearchParams(location.search).get('lang'), stored(LANG_KEY), stored(LANGS.pt.save) && 'pt', phone, phone.split('-')[0]]
+  .find(l => Object.hasOwn(LANGS, l)) || 'en';
+const L = LANGS[LANG], KEY = L.save || `bico-calado-${LANG}-v1`;
+// Missing texts fall back to English.
+const T = { ...LANGS.en.text, ...L.text };
+for (const k of ['options', 'results', 'micState', 'ear']) T[k] = { ...LANGS.en.text[k], ...L.text[k] };
+const PACKS = L.packs;
 const CARDS = PACKS.flatMap(p => p.cards);
-Listen.use(LANG);
-document.documentElement.lang = T.lang;
+Listen.use(L.lang, L.mic);
+document.documentElement.lang = L.lang;
 document.title = T.title;
 
 const INF = 99;
@@ -194,16 +205,16 @@ const optionText = (k, v) => v === INF ? T.unlimited : k === 'time' ? v + ' s' :
 const RESULTS = T.results;
 const DEFAULT_NAMES = T.names;
 
-// Todo o estado do jogo. É salvo a cada mudança para sobreviver a um recarregamento.
+// The whole game state. Saved on every change so it survives a reload.
 let S = {
   screen: 'home',            // SETUP | pass | play | recap | end
   names: [...DEFAULT_NAMES],
-  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...T.defaultPacks] },   // listen null = ainda não escolheu
-  seen: [],                  // palavras já vistas, de todos os pacotes
+  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...(L.defaultPacks || [])] },   // listen null = not chosen yet
+  seen: [],                  // words already seen, from every pack
   turns: [],                 // { team, cards: [{ w, r }] }
-  limit: 0,                  // total de vezes na partida
+  limit: 0,                  // total turns in the game
   card: null,
-  left: 0,                   // ms restantes
+  left: 0,                   // ms left
   paused: false,
 };
 let endAt = 0, ticker = 0, lastTap = 0, lastBeep = 0, lock = null, audio = null;
@@ -216,7 +227,7 @@ const nextTeam = () => S.turns.length % 2;
 const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
 const plain = n => n < 0 ? '−' + -n : String(n);
 
-// Pontos sempre calculados a partir do histórico.
+// Points are always worked out from the history.
 function points(turns) {
   const p = [0, 0];
   for (const t of turns) for (const { r } of t.cards) {
@@ -232,12 +243,12 @@ function points(turns) {
 const isOn = p => !!p.always || S.cfg.packs.includes(p.id);
 const activeCards = () => PACKS.filter(isOn).flatMap(p => p.cards);
 
-// Sorteia entre as cartas ainda não vistas dos pacotes ligados.
+// Draws from the unseen cards in the packs that are on.
 function draw() {
   const pool = activeCards().map(c => c.w);
   let seen = new Set(S.seen), left = pool.filter(w => !seen.has(w));
   if (!left.length) {
-    // Acabaram: recomeça só estes pacotes, sem repetir carta na mesma vez.
+    // None left: restart these packs only, without repeating a card in the same turn.
     const inPool = new Set(pool), now = turn().cards.map(c => c.w).filter(w => inPool.has(w));
     S.seen = [...S.seen.filter(w => !inPool.has(w)), ...new Set(now)];
     seen = new Set(S.seen);
@@ -249,7 +260,7 @@ function draw() {
   newCard();
 }
 
-// Som, vibração e tela acesa: tudo opcional.
+// Sound, vibration and keeping the screen on: all optional.
 function unlockAudio() {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume().catch(() => {}); } catch {}
 }
@@ -298,7 +309,7 @@ const scoreboard = () => {
 };
 const roundLabel = n => n >= S.cfg.rounds * 2 ? T.tiebreak : T.round(Math.floor(n / 2) + 1, S.cfg.rounds);
 
-// Teste do microfone na tela inicial.
+// Microphone test.
 const MIC = { ...T.micState };
 MIC['service-not-allowed'] = MIC['not-allowed'];
 function testMic() {
@@ -308,27 +319,27 @@ function testMic() {
   mic.start();
 }
 
-// Escuta durante a vez: só avisa. Quem marca a carta é a equipe rival.
+// Listening during a turn only alerts. The other team is the one who marks the card.
 const ear = {
   state: 'off', reason: '',
-  heard: new Set(),          // proibidas já avisadas nesta carta
-  guessed: false,            // a palavra da carta já foi ouvida?
-  session: 0, said: [],      // tudo o que a sessão atual já ouviu
-  from: 0,                   // onde começa a fala desta carta
-  words: 0, testFrom: 0,     // palavras já ouvidas na sessão; onde começa a fala do teste
+  heard: new Set(),          // forbidden words already flagged on this card
+  guessed: false,            // has the word on the card been heard?
+  session: 0, said: [],      // everything heard in this session
+  from: 0,                   // where the speech for this card starts
+  words: 0, testFrom: 0,     // words heard in this session; where the speech for the test starts
   timer: 0, okTimer: 0,
 };
-// Um só microfone para o teste e para o jogo.
+// One microphone for both the test and the game.
 const mic = Listen.listener({
   onText(text, session, others = []) {
-    // No iPhone a sessão continua aberta depois da partida: o teste só mostra o que veio depois de abrir a tela.
+    // On iPhone the session stays open after a game: the test only shows what came after opening its screen.
     const words = text.split(/\s+/).filter(Boolean);
     ear.testFrom = session === ear.session ? Math.min(ear.testFrom, words.length) : 0;
     ear.words = words.length;
     showTest(words.slice(ear.testFrom).join(' '));
     const said = Listen.tokens(text);
-    // O navegador corrige o texto enquanto ouve. O que mudou depois da parte igual volta a contar,
-    // senão uma correção mais curta esconderia as próximas palavras.
+    // Browsers revise the text as they listen. Whatever changed after the matching part counts again,
+    // otherwise a shorter revision would hide the next words.
     let same = 0;
     while (same < said.length && said[same] === ear.said[same]) same++;
     ear.from = session === ear.session ? Math.min(ear.from, same) : 0;
@@ -341,10 +352,11 @@ const mic = Listen.listener({
     if (!ear.guessed && [now, ...others.map(x => Listen.tokens(x).slice(ear.from))].some(x => Listen.guessed(card, x))) cheer(!fresh.length);
   },
   onState(state, reason) { ear.state = state; ear.reason = reason || ''; showEar();
-    if (state === 'on' && S.screen === 'ask') begin();   // permissão dada: segue para o jogo
+    if (state === 'on' && S.screen === 'ask') begin();   // permission given: go on to the game
   },
 });
 const micText = () => {
+  if (Listen.off()) return MIC.language;
   if (!Listen.supported()) return MIC.unsupported;
   if (ear.state !== 'off') return MIC[ear.state];
   if (ear.reason && ear.reason !== 'stopped') return MIC[ear.reason] || MIC.unstable;
@@ -377,7 +389,7 @@ function newCard() {
   clearTimeout(ear.timer);
   clearTimeout(ear.okTimer);
 }
-// Ouviu a palavra da carta. Pode ter sido quem dá as dicas, então só sugere o toque.
+// Heard the word on the card. It may have been the clue giver, so it only suggests the tap.
 function cheer(sound) {
   ear.guessed = true;
   $('.card h1').classList.add('guessed');
@@ -425,7 +437,7 @@ function packTile(p, seen) {
 
 const SCREENS = {
   home: () => `${bird(true).replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ')}
-    <button class="lang" data-do="lang" lang="${T.other[0]}">${T.other[1]}</button>
+    <select class="lang" id="lang" aria-label="${T.language}">${Object.entries(LANGS).map(([id, l]) => `<option value="${id}" lang="${l.lang}" ${id === LANG ? 'selected' : ''}>${l.name}</option>`).join('')}</select>
     <h1 tabindex="-1">${T.title}</h1>
     <div class="names">${[0, 1].map(t => `<label for="team${t}">${T.team(t + 1)}<input id="team${t}" data-name="${t}" maxlength="16" autocomplete="off" placeholder="${DEFAULT_NAMES[t]}" value="${esc(S.names[t])}"></label>`).join('')}</div>
     <div class="panel list">
@@ -472,7 +484,7 @@ const SCREENS = {
     </section>
     <div class="dock"><button class="main" data-do="back">${T.helpDone}</button></div>`,
 
-  // Só aparece se a pessoa começar sem nunca ter escolhido.
+  // Only shown when someone starts without ever having chosen.
   ask: () => `<button class="back" data-do="back">${T.back}</button>
     <div class="push"><h1 tabindex="-1">${T.askTitle}</h1></div>
     <p>${T.askIntro}</p>
@@ -610,11 +622,6 @@ const DO = {
   askoff() { S.cfg.listen = false; mic.stop(); begin(); },
   back() { if (S.screen === 'mic' && !S.cfg.listen) mic.stop(); go('home'); },
   packs() { go('packs'); }, rules() { go('rules'); }, mic() { ear.testFrom = ear.words; go('mic'); }, help() { go('help'); },
-  lang() {
-    mic.stop();
-    try { localStorage.setItem(LANG_KEY, T.other[0]); } catch {}
-    location.search = '?lang=' + T.other[0];
-  },
   unsee() { S.seen = []; render(false); },
   ready() {
     S.turns.push({ team: nextTeam(), cards: [] });
@@ -634,7 +641,7 @@ const DO = {
 app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
-  // Evita que um toque duplo marque duas cartas ou pule uma tela.
+  // Keeps a double tap from marking two cards or skipping a screen.
   if (b.dataset.fix === undefined && !b.dataset.pack) {
     if (Date.now() - lastTap < 300) return;
     lastTap = Date.now();
@@ -658,9 +665,15 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'lang') {
+    mic.stop();
+    try { localStorage.setItem(LANG_KEY, el.value); } catch {}
+    location.search = '?lang=' + el.value;
+    return;
+  }
   if (el.id === 'listen') {
     S.cfg.listen = el.checked;
-    if (el.checked) mic.start();   // pede a permissão já aqui, não no meio do jogo
+    if (el.checked) mic.start();   // ask for permission here, not in the middle of a game
     else mic.stop();
     showEar();
   }
@@ -676,13 +689,13 @@ function boot(d) {
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (old?.cfg && SCREENS[old.screen]) {
     const { deck, deckOf, ...keep } = old;
-    // Antes dos pacotes, o microfone vinha desligado sem perguntar: só "ligado" conta como escolha.
+    // Before packs existed, the microphone was off without asking: only "on" counts as a choice.
     const listen = old.cfg.packs ? old.cfg.listen : old.cfg.listen || null;
     S = { ...S, ...keep, cfg: { ...S.cfg, ...old.cfg, listen } };
     S.cfg.packs = S.cfg.packs.filter(id => PACKS.some(p => p.id === id));
     S.seen = S.seen.filter(w => byWord.has(w));
     if (S.screen === 'play') {
-      if (byWord.has(S.card)) S.paused = true;   // recarregou no meio da vez: volta pausado
+      if (byWord.has(S.card)) S.paused = true;   // reloaded in the middle of a turn: come back paused
       else S.screen = 'home';
     }
   }
