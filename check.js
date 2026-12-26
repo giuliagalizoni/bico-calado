@@ -8,8 +8,8 @@ const error = m => { errors++; console.log('ERROR  ' + m); };
 const warn = m => { warnings++; console.log('warn   ' + m); };
 
 // Load the files the way index.html does.
-const page = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
-const tags = [...page.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const list = (/const FILES = \[([\s\S]*?)\];/.exec(read('index.html')) || ['', ''])[1].replace(/\/\/.*/g, '');
+const tags = [...list.matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]);
 const box = vm.createContext({ navigator: { language: 'en-US', languages: ['en-US'], userAgent: '' } });
 vm.runInContext('const LANGS = {};', box);
 for (const f of tags) {
@@ -22,7 +22,7 @@ for (const d of fs.readdirSync(__dirname, { withFileTypes: true })) {
   if (!d.isDirectory() || !fs.existsSync(at(d.name + '/text.js')) && !fs.existsSync(at(d.name + '/cards.js'))) continue;
   for (const f of ['text.js', 'cards.js', 'mic.js']) {
     const file = d.name + '/' + f;
-    if (fs.existsSync(at(file)) && !tags.includes(file)) error(`${file} exists, but index.html doesn't load it. Add <script src="${file}"></script>`);
+    if (fs.existsSync(at(file)) && !tags.includes(file)) error(`${file} exists, but index.html doesn't load it. Add '${file}' to FILES`);
   }
 }
 

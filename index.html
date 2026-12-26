@@ -158,16 +158,18 @@ legend{font-weight:700;padding:0 0 6px}
 </head>
 <body>
 <main id="app"></main>
-<script src="art.js"></script>
-<script src="listen.js"></script>
-<script>const LANGS = {};</script>
-<!-- Languages, in menu order. Each one lives in its own folder: see AGENTS.md. -->
-<script src="pt/text.js"></script>
-<script src="pt/cards.js"></script>
-<script src="pt/mic.js"></script>
-<script src="en/text.js"></script>
-<script src="en/cards.js"></script>
-<script src="en/mic.js"></script>
+<script>
+const LANGS = {};
+const FILES = [
+  'art.js', 'listen.js',
+  // Languages, in menu order. Each one lives in its own folder: see AGENTS.md.
+  'pt/text.js', 'pt/cards.js', 'pt/mic.js',
+  'en/text.js', 'en/cards.js', 'en/mic.js',
+];
+// The version is the date this page was published. Without it, a phone could mix this page with older files
+// it had saved, and the game would freeze.
+for (const f of FILES) document.write(`<script src="${f}?v=${Date.parse(document.lastModified)}"><\/script>`);
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);

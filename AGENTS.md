@@ -83,11 +83,10 @@ Use a short lowercase id, such as `de`, `fr` or `zh-tw`. The examples use `de`.
 
 3. **`de/index.html`**: copy `en/index.html`, then translate `lang`, the title, the descriptions and the link text, and change `?lang=en` to `?lang=de` in both places.
 
-4. **`index.html`**: add the script tags after the other languages, `text.js` first:
+4. **`index.html`**: add the files to the end of the `FILES` list, `text.js` first:
 
-   ```html
-   <script src="de/text.js"></script>
-   <script src="de/cards.js"></script>
+   ```js
+   'de/text.js', 'de/cards.js',
    ```
 
 5. **README.md**: add the language to the list.
@@ -98,7 +97,7 @@ Languages written right to left aren't supported yet.
 
 Without `mic.js`, the microphone only matches exact words, which is a fine start. For languages written without spaces between words, such as Japanese, Chinese or Thai, add `mic: false` to `text.js`, next to `name`: comparison is word by word, so it wouldn't work.
 
-To match word forms too, create `de/mic.js` with `LANGS.de.mic = { … }` and add its script tag after `cards.js`. Every field is optional:
+To match word forms too, create `de/mic.js` with `LANGS.de.mic = { … }` and add it to `FILES` after `cards.js`. Every field is optional:
 
 | Field | What it does |
 |---|---|
