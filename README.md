@@ -1,10 +1,10 @@
-# Palavra Proibida
+# Bico Calado
 
 Jogo de adivinhar palavras em português do Brasil, para duas equipes e um celular. Faça sua equipe acertar a palavra sem falar as cinco proibidas.
 
-**Jogar:** https://giuliagalizoni.github.io/palavra-proibida/
+**Jogar:** https://giuliagalizoni.github.io/bico-calado/
 
-**In English:** the same game is called **Beak Shut**, with 200 cards of its own. Two teams, one phone: get your team to say the word without using the five forbidden ones. Play at https://giuliagalizoni.github.io/palavra-proibida/en/
+**In English:** the same game is called **Beak Shut**, with 200 cards of its own. Two teams, one phone: get your team to say the word without using the five forbidden ones. Play at https://giuliagalizoni.github.io/bico-calado/en/
 
 - 610 cartas em 12 pacotes: Básico (sempre incluído), Mix fácil, médio e difícil, Comida, Brasil, Famosos, Cultura pop, Verbos, Natal, Verão e Trabalho
 - Tempo, rodadas, pulos e penalidades ajustáveis

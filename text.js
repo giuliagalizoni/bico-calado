@@ -3,8 +3,8 @@
 const TEXT = {
   pt: {
     lang: 'pt-BR',
-    title: 'Palavra Proibida',
-    key: 'palavra-proibida-v1',        // onde a partida fica salva no celular: não mude
+    title: 'Bico Calado',
+    key: 'palavra-proibida-v1',        // onde a partida fica salva no celular: não mude, mesmo com outro nome de jogo
     defaultPacks: ['facil', 'medio'],
     other: ['en', 'English'],          // o outro idioma, no botão da tela inicial
     names: ['Araras', 'Onças'],
