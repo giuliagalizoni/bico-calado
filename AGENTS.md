@@ -54,7 +54,8 @@ Add a block to the list in `<id>/cards.js`:
 - `id`: lowercase, no accents, unique. **Never change it later**: it's saved on people's phones.
 - `icon`: optional, one of the drawings in `art.js`. You can add a new one there.
 - `level`: optional, 1 to 3 stars, for general packs by difficulty.
-- `always: true`: always in the game. One pack per language, with easy everyday words.
+
+At least one pack must stay switched on in the game, but no pack is fixed: the player can turn any pack off as long as another one stays on.
 
 The pack screen, counts and drawing of cards adjust on their own.
 
@@ -68,7 +69,7 @@ Use a short lowercase id, such as `de`, `fr` or `zh-tw`. The examples use `de`.
    LANGS.de = {
      name: 'Deutsch',        // shown in the language menu
      lang: 'de-DE',          // for speech recognition and screen readers
-     defaultPacks: [],       // ids of packs that start switched on, besides the "always" one
+     defaultPacks: [],       // ids of packs that start switched on; at least one, so a game starts with cards
      text: {
        title: '…',           // the game's name: invent one that's fun in this language
      },
@@ -79,7 +80,7 @@ Use a short lowercase id, such as `de`, `fr` or `zh-tw`. The examples use `de`.
 
    Don't name the game after an existing board game brand.
 
-2. **`de/cards.js`**: `LANGS.de.packs = [ … ];` with at least one pack that has `always: true`. About 50 cards is a good start.
+2. **`de/cards.js`**: `LANGS.de.packs = [ … ];` with at least one pack, and its id in `defaultPacks` in `de/text.js`. About 50 cards is a good start.
 
 3. **`de/index.html`**: copy `en/index.html`, then translate `lang`, the title, the descriptions and the link text, and change `?lang=en` to `?lang=de` in both places.
 

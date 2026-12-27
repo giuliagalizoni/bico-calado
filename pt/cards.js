@@ -1,6 +1,6 @@
 // Pacotes em português. O formato e as regras das cartas estão em AGENTS.md.
 LANGS.pt.packs = [
-  { id: "basico", name: "Básico", always: true, icon: ART.stack, cards: [
+  { id: "basico", name: "Básico", icon: ART.stack, cards: [
     { w: "Praia", t: ["mar", "areia", "sol", "biquíni", "onda"] },
     { w: "Padaria", t: ["pão", "francês", "forno", "café", "manhã"] },
     { w: "Aeroporto", t: ["avião", "voar", "mala", "viagem", "embarque"] },

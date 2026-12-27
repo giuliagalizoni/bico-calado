@@ -24,7 +24,6 @@ LANGS.en = {
     rulesText: (time, rounds, skips) => `${time} s · ${rounds} rounds · ${skips === Infinity ? 'free skips' : skips === 0 ? 'no skips' : skips === 1 ? '1 skip' : skips + ' skips'}`,
     packsHint: 'Tap to add or remove cards from the game.',
     level: n => `Difficulty ${n} of 3`,
-    always: 'Always included',
     seen: (n, total) => `${n} of ${total} seen`,
     unsee: 'Reset seen cards',
     count: n => `${n} cards in the game`,

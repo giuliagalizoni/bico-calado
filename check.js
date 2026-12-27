@@ -62,7 +62,7 @@ for (const [id, L] of Object.entries(LANGS)) {
   // Cards. Without mic.js, only exact words are compared.
   if (!Array.isArray(L.packs) || !L.packs.length) { error(`${here} cards.js needs at least one pack`); continue; }
   Listen.use(L.lang, L.mic || undefined);
-  if (!L.packs.some(p => p.always)) error(`${here} one pack needs always: true, so a game never runs out of cards`);
+  if (!Array.isArray(L.defaultPacks) || !L.defaultPacks.length) error(`${here} defaultPacks needs at least one pack, so a game starts with cards`);
   const ids = new Set(), answers = new Map();
   let count = 0;
   for (const p of L.packs) {

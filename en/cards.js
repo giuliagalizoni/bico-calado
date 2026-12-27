@@ -1,6 +1,6 @@
 // Card packs in English, for speakers anywhere. The format and the card rules are in AGENTS.md.
 LANGS.en.packs = [
-  { id: "basics", name: "Basics", always: true, icon: ART.stack, cards: [
+  { id: "basics", name: "Basics", icon: ART.stack, cards: [
     { w: "Beach", t: ["sand", "sea", "sun", "swim", "wave"] },
     { w: "Bakery", t: ["bread", "cake", "oven", "shop", "fresh"] },
     { w: "Airport", t: ["plane", "fly", "travel", "suitcase", "gate"] },

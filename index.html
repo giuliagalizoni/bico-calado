@@ -77,7 +77,6 @@ legend{font-weight:700;padding:0 0 6px}
 .pack svg.art{width:100%;height:84px;padding:8px 0;border-radius:12px;background:#f0edf7}
 .pack[aria-pressed=true]{background:var(--b);color:#fff}
 .pack[data-kind=mix][aria-pressed=true]{background:var(--a)}
-.pack[data-kind=always]{background:var(--ink);color:#fff;opacity:1}
 .pack small{font-size:14px;font-weight:600}
 .pack .tick{position:absolute;right:-5px;top:-5px;width:30px;height:30px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--field);padding:7px;display:none}
 .pack[aria-pressed=true] .tick{display:block}
@@ -190,6 +189,8 @@ const L = LANGS[LANG], KEY = L.save || `bico-calado-${LANG}-v1`;
 const T = { ...LANGS.en.text, ...L.text };
 for (const k of ['options', 'results', 'micState', 'ear']) T[k] = { ...LANGS.en.text[k], ...L.text[k] };
 const PACKS = L.packs;
+const DEFAULT_PACKS = (L.defaultPacks || []).filter(id => PACKS.some(p => p.id === id));
+const startPacks = () => DEFAULT_PACKS.length ? [...DEFAULT_PACKS] : [PACKS[0].id];
 const CARDS = PACKS.flatMap(p => p.cards);
 Listen.use(L.lang, L.mic);
 document.documentElement.lang = L.lang;
@@ -213,7 +214,7 @@ const DEFAULT_NAMES = T.names;
 let S = {
   screen: 'home',            // SETUP | pass | play | recap | end
   names: [...DEFAULT_NAMES],
-  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: [...(L.defaultPacks || [])] },   // listen null = not chosen yet
+  cfg: { time: 60, rounds: 5, skips: 3, skip: 'free', taboo: 'self', listen: null, packs: startPacks() },   // listen null = not chosen yet
   seen: [],                  // words already seen, from every pack
   turns: [],                 // { team, cards: [{ w, r }] }
   limit: 0,                  // total turns in the game
@@ -244,7 +245,7 @@ function points(turns) {
   return p;
 }
 
-const isOn = p => !!p.always || S.cfg.packs.includes(p.id);
+const isOn = p => S.cfg.packs.includes(p.id);
 const activeCards = () => PACKS.filter(isOn).flatMap(p => p.cards);
 
 // Draws from the unseen cards in the packs that are on.
@@ -424,18 +425,17 @@ const micRow = test => `<div class="panel microw">${micSwitch()}<p class="hint" 
 const head = title => `<button class="back" data-do="back">${T.back}</button><h1 tabindex="-1">${title}</h1>`;
 const rulesText = () => T.rulesText(S.cfg.time, S.cfg.rounds, S.cfg.skips === INF ? Infinity : S.cfg.skips);
 function packsText() {
-  const always = PACKS.filter(p => p.always).map(p => p.name).join(' + '), more = PACKS.filter(p => !p.always && isOn(p)).length;
-  return T.packsText(always + (more ? ' + ' + more : ''), activeCards().length);
+  return T.packsText(PACKS.filter(isOn).map(p => p.name).join(' + '), activeCards().length);
 }
 const STAR = 'M10 1l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L10 15.6l-5.7 3.1 1.2-6.4L.8 7.8l6.4-.9z';
 function packTile(p, seen) {
   const n = p.cards.filter(c => seen.has(c.w)).length, total = p.cards.length;
-  return `<button class="pack" id="pack-${p.id}" data-pack="${p.id}" data-kind="${p.always ? 'always' : p.level ? 'mix' : 'theme'}" aria-pressed="${isOn(p)}" ${p.always ? 'aria-disabled="true"' : ''}>
+  const last = isOn(p) && S.cfg.packs.length === 1;
+  return `<button class="pack" id="pack-${p.id}" data-pack="${p.id}" data-kind="${p.level ? 'mix' : 'theme'}" aria-pressed="${isOn(p)}" ${last ? 'aria-disabled="true"' : ''}>
     <svg class="art" viewBox="0 0 80 64" aria-hidden="true">${p.icon || ART.fan}</svg>
     <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5l4 4 8-9"/></svg>
     <span>${p.name}</span>
     ${p.level ? `<span class="stars" role="img" aria-label="${T.level(p.level)}">${[1, 2, 3].map(i => `<svg class="${i > p.level ? 'no' : ''}" viewBox="0 0 20 20"><path d="${STAR}"/></svg>`).join('')}</span>` : ''}
-    ${p.always ? `<small>${T.always}</small>` : ''}
     <small>${T.seen(n, total)}</small><span class="meter"><i style="width:${n / total * 100}%"></i></span></button>`;
 }
 
@@ -654,7 +654,7 @@ app.addEventListener('click', e => {
   if (b.dataset.r) mark(b.dataset.r);
   else if (b.dataset.pack) {
     const id = b.dataset.pack, on = S.cfg.packs;
-    if (PACKS.find(p => p.id === id).always) return;
+    if (on.includes(id) && on.length === 1) return;
     S.cfg.packs = on.includes(id) ? on.filter(x => x !== id) : [...on, id];
     render(false);
     $('#' + b.id).focus({ preventScroll: true });
@@ -697,6 +697,7 @@ function boot(d) {
     const listen = old.cfg.packs ? old.cfg.listen : old.cfg.listen || null;
     S = { ...S, ...keep, cfg: { ...S.cfg, ...old.cfg, listen } };
     S.cfg.packs = S.cfg.packs.filter(id => PACKS.some(p => p.id === id));
+    if (!S.cfg.packs.length) S.cfg.packs = startPacks();
     S.seen = S.seen.filter(w => byWord.has(w));
     if (S.screen === 'play') {
       if (byWord.has(S.card)) S.paused = true;   // reloaded in the middle of a turn: come back paused

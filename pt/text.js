@@ -24,7 +24,6 @@ LANGS.pt = {
     rulesText: (time, rounds, skips) => `${time} s · ${rounds} rodadas · ${skips === Infinity ? 'pulos livres' : skips === 0 ? 'sem pulos' : skips === 1 ? '1 pulo' : skips + ' pulos'}`,
     packsHint: 'Toque para incluir ou tirar cartas da partida.',
     level: n => `Dificuldade ${n} de 3`,
-    always: 'Sempre incluído',
     seen: (n, total) => `${n} de ${total} vistas`,
     unsee: 'Zerar cartas vistas',
     count: n => `${n} cartas na partida`,
