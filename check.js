@@ -56,6 +56,9 @@ for (const [id, L] of Object.entries(LANGS)) {
   else {
     const html = read(id + '/index.html');
     if (!html.includes(`location.replace('../?lang=${id}')`) || !html.includes(`href="../?lang=${id}"`)) error(`${here} ${id}/index.html must open ../?lang=${id} in both places`);
+    const image = (html.match(/og:image" content="[^"]*\/bico-calado\/([^"]+)"/) || [])[1];
+    if (image && image !== `${id}/preview.png`) error(`${here} ${id}/index.html shows the picture of another language. Use ${id}/preview.png, or delete the og:image lines`);
+    else if (image && !fs.existsSync(at(image))) error(`${here} ${image} is missing`);
     if (id !== 'en' && html.includes('A word-guessing party game')) error(`${here} ${id}/index.html still has the English description`);
   }
 

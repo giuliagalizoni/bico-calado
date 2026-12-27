@@ -13,6 +13,8 @@ A party word-guessing game for two teams and one phone. One person gives clues; 
 | `<id>/cards.js` | A language's card packs |
 | `<id>/mic.js` | Optional: which word forms count as the same word |
 | `<id>/index.html` | The link to share, with a title and description in that language |
+| `<id>/preview.png` | Picture shown when the link is shared, 1200 × 630 |
+| `icon.svg`, `icon.png` | Browser tab and home screen icon |
 | `check.js` | Checks everything above: `node check.js` |
 
 ## Before writing any card: ask
@@ -82,7 +84,7 @@ Use a short lowercase id, such as `de`, `fr` or `zh-tw`. The examples use `de`.
 
 2. **`de/cards.js`**: `LANGS.de.packs = [ … ];` with at least one pack, and its id in `defaultPacks` in `de/text.js`. About 50 cards is a good start.
 
-3. **`de/index.html`**: copy `en/index.html`, then translate `lang`, the title, the descriptions and the link text, and change `?lang=en` to `?lang=de` in both places.
+3. **`de/index.html`**: copy `en/index.html`, then translate `lang`, the title, the descriptions and the link text, and change `?lang=en` to `?lang=de` in both places. The preview picture has the game's name on it: make a `de/preview.png` (1200 × 630, under 300 KB) and change `en/preview.png` to `de/preview.png`, or delete the `og:image` and `twitter:card` lines.
 
 4. **`index.html`**: add the files to the end of the `FILES` list, `text.js` first:
 
